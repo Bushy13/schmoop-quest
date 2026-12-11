@@ -1,0 +1,13 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_7e481dad-f87c-4b93-9433-77610d31e4a4", "operation": "animate", "credits": {"reserved": 15, "remaining": 165}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "d9933a41-99dc-4f25-afed-c9d328a66b42", "type": "animation", "createdAt": "2026-12-11T03:11:14.248Z", "updatedAt": "2026-12-11T03:11:14.248Z", "prompt": "The dog in its yellow raincoat walks away from the camera in a natural walk cycle. Back view, stays in place (looping), same size.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d9933a41-99dc-4f25-afed-c9d328a66b42/animation.webp?v=1796958674248", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_walkn"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d9933a41-99dc-4f25-afed-c9d328a66b42/source.png?v=1796958674248", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d9933a41-99dc-4f25-afed-c9d328a66b42/spritesheet.png?v=1796958674248", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 165}}}

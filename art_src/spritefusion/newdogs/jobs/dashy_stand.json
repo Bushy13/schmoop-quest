@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog rears up and stands tall on its hind legs with its front paws raised high, sniffing the air curiously. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_dashy/out_07.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy",
+  "stand"
+ ]
+}

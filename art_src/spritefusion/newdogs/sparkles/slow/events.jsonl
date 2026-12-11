@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_4c444a52-f08e-4322-b42b-d20716a0f605", "operation": "animate", "credits": {"reserved": 15, "remaining": 975}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "ad62b0c9-a4aa-4abd-8ec2-cbf78ec2898c", "type": "animation", "createdAt": "2026-12-11T02:13:05.705Z", "updatedAt": "2026-12-11T02:13:05.705Z", "prompt": "The dog lowers its whole body until its belly is close to the ground and creeps forward slowly with bent legs, sneaking and stalking carefully. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ad62b0c9-a4aa-4abd-8ec2-cbf78ec2898c/animation.webp?v=1796955185705", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "slow"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ad62b0c9-a4aa-4abd-8ec2-cbf78ec2898c/source.png?v=1796955185705", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ad62b0c9-a4aa-4abd-8ec2-cbf78ec2898c/spritesheet.png?v=1796955185705", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 975}}}

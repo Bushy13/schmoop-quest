@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_1bb78802-4c6f-4f9b-8627-b1f6bd5534eb", "operation": "animate", "credits": {"reserved": 15, "remaining": 795}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "9b0f2046-7ee2-4e92-a431-4aa62126d14e", "type": "animation", "createdAt": "2026-12-11T02:26:34.700Z", "updatedAt": "2026-12-11T02:26:34.700Z", "prompt": "The dog walks away from the camera in a natural walk cycle, legs stepping, tail swaying. Back view, stays in place (looping), same size.", "width": 65, "height": 65, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9b0f2046-7ee2-4e92-a431-4aa62126d14e/animation.webp?v=1796955994700", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "walkn"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9b0f2046-7ee2-4e92-a431-4aa62126d14e/source.png?v=1796955994700", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9b0f2046-7ee2-4e92-a431-4aa62126d14e/spritesheet.png?v=1796955994700", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 795}}}

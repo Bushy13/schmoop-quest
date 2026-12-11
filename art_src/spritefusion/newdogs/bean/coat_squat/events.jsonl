@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_17a0d509-e467-4076-af40-4f95907ba755", "operation": "animate", "credits": {"reserved": 15, "remaining": 285}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "7b394fb4-a254-4812-b7a0-4fd514aab1cd", "type": "animation", "createdAt": "2026-12-11T03:02:02.654Z", "updatedAt": "2026-12-11T03:02:02.654Z", "prompt": "The dog bends its back legs and squats right down low with its rump near the ground and tail raised, as if doing a poo, holds the squat, then stands back up. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 68, "height": 52, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/7b394fb4-a254-4812-b7a0-4fd514aab1cd/animation.webp?v=1796958122654", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "coat_squat"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/7b394fb4-a254-4812-b7a0-4fd514aab1cd/source.png?v=1796958122654", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/7b394fb4-a254-4812-b7a0-4fd514aab1cd/spritesheet.png?v=1796958122654", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 285}}}

@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_04d9ef09-ce7b-498a-890d-91b2637a062b", "operation": "animate", "credits": {"reserved": 15, "remaining": 1365}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "a314e07c-19ae-4549-aee5-a2e67c2738ae", "type": "animation", "createdAt": "2026-12-11T01:47:45.766Z", "updatedAt": "2026-12-11T01:47:45.766Z", "prompt": "The dog gets scared: it crouches down low, tucks its tail between its legs, flattens its ears back, then trembles and looks around nervously while staying crouched. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a314e07c-19ae-4549-aee5-a2e67c2738ae/animation.webp?v=1796953665766", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "nervous"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a314e07c-19ae-4549-aee5-a2e67c2738ae/source.png?v=1796953665766", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a314e07c-19ae-4549-aee5-a2e67c2738ae/spritesheet.png?v=1796953665766", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1365}}}

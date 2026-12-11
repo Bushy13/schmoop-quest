@@ -1,0 +1,12 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_395cdae5-5436-4e36-a8b1-1f7b80268211", "operation": "animate", "credits": {"reserved": 15, "remaining": 1740}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "3da041d3-b3f6-429b-8925-c94c7c967139", "type": "animation", "createdAt": "2026-12-11T01:21:23.483Z", "updatedAt": "2026-12-11T01:21:23.483Z", "prompt": "The dog bends its back legs and squats right down low with its rump near the ground and tail raised, as if doing a poo, holds the squat, then stands back up. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3da041d3-b3f6-429b-8925-c94c7c967139/animation.webp?v=1796952083483", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "squat"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3da041d3-b3f6-429b-8925-c94c7c967139/source.png?v=1796952083483", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3da041d3-b3f6-429b-8925-c94c7c967139/spritesheet.png?v=1796952083483", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1740}}}

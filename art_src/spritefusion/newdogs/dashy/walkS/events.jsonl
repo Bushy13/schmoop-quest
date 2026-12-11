@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_32ac8225-e4be-4b22-a28b-65eb6e18a872", "operation": "animate", "credits": {"reserved": 15, "remaining": 465}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "2b163beb-61ed-4e4d-aad1-41e8729e430a", "type": "animation", "createdAt": "2026-12-11T02:48:46.961Z", "updatedAt": "2026-12-11T02:48:46.961Z", "prompt": "The dog walks toward the camera in a natural walk cycle, legs stepping, head bobbing gently. Her steps are very small and very quick: short little legs pattering rapidly in tiny steps, a quick scurrying gait. Front view, stays in place (looping), same size.", "width": 65, "height": 65, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2b163beb-61ed-4e4d-aad1-41e8729e430a/animation.webp?v=1796957326961", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "walks"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2b163beb-61ed-4e4d-aad1-41e8729e430a/source.png?v=1796957326961", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2b163beb-61ed-4e4d-aad1-41e8729e430a/spritesheet.png?v=1796957326961", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 465}}}

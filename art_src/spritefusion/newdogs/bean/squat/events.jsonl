@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_a1520266-de63-478b-8863-8c5a21d29ad8", "operation": "animate", "credits": {"reserved": 15, "remaining": 1350}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "b30d7161-77ab-42d4-afc9-efc62914da5c", "type": "animation", "createdAt": "2026-12-11T01:48:38.252Z", "updatedAt": "2026-12-11T01:48:38.252Z", "prompt": "The dog bends its back legs and squats right down low with its rump near the ground and tail raised, as if doing a poo, holds the squat, then stands back up. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b30d7161-77ab-42d4-afc9-efc62914da5c/animation.webp?v=1796953718252", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "squat"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b30d7161-77ab-42d4-afc9-efc62914da5c/source.png?v=1796953718252", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b30d7161-77ab-42d4-afc9-efc62914da5c/spritesheet.png?v=1796953718252", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1350}}}

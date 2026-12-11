@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "sleep"
+ ],
+ "prompt": "The same dog, same art style, outline and colours, now curled up fast asleep on the ground, lying down in a cosy curl with its tail wrapped round, eyes closed, side view."
+}

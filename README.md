@@ -23,7 +23,7 @@ A retro pixel-art browser game (Stardew Valley-style art). Pick your Staffy and 
 
 **Title screen:** **Continue Schmoop Quest** (once you've made progress) jumps straight into your furthest level with your last dog and difficulty (or the level picker once you've finished). **Begin New Schmoop Quest** starts again from level 1: after a "START OVER?" check it wipes your stars, unlocked levels, best scores and the pop-ups you've seen, but keeps your options. **Bedtime Story** appears once you've finished the game. **Options** has music and sound volume, screen shake on/off, **reduced motion** (no shake, freeze-frames, slow-motion or screen wipes), and on a touch screen **joystick** side and **phone zoom**. Settings are saved.
 
-**First-time pop-ups:** the first time you play each kind of game (Snack Hunt, Menace Run, Fetch, Beg, and the Tug of War and Snake Fight mini-games), the game waits while a card explains what it is, the goal, the keys and the rules. Press Enter for LET'S GO!
+**First-time pop-ups:** the first time you play each kind of game (Snack Hunt, Menace Run, Fetch, Beg, Bird Chase, Lizard Boop, Kitchen, and the Tug of War and Snake Fight mini-games), the game waits while a card explains what it is, the goal, the keys and the rules. Press Enter for LET'S GO!
 
 **How to Play** opens on **Controls**: every key drawn as a key cap, with your dog acting it out. The other tabs (two rows): The Goal, Snacks, Finding Snacks, Your Dog, Scoring, Dangers, Distractions, Places & Weather, Mischief, and Special Levels & Games. Up/down swaps rows.
 
@@ -40,6 +40,23 @@ A retro pixel-art browser game (Stardew Valley-style art). Pick your Staffy and 
 - **Bobbin** (white Staffy, pink nose, pink collar, tongue out) is **Deaf**.
   - She never slows down near danger.
   - She gets no warnings, and she chases birds.
+- **Merlin** (Maremma, big and white) is a **Gentle Giant**.
+  - Rain never slows him, so he needs no raincoat.
+  - He's the biggest dog, just over a tile across. He can't squeeze through 1-tile gaps ("OH NO, YOU'RE TOO BIG FOR THAT GAP!"). When you play as him, snacks (and Fetch throws) only go where a dog his size can reach.
+- **Bean** (blonde Irish Wolfhound x Lab, a bit bigger than Harley) is a **Guardian**.
+  - His bark is louder: it sends cats and birds packing from 1.5× as far.
+  - He's easily distracted, and chases things for 1 second longer.
+- **Whiskey** (silver-cream Wolfhound x Lab with a grey muzzle and ears, Harley's size) is a **Puppy!**
+  - Her run bar lasts 2 seconds longer, and people who'd say no in the Beg levels sometimes give in (10%).
+  - She chases things for 2 seconds longer.
+- **Sparkles** (grey Chinese Crested, a bit smaller) is **Not Too Fussed**.
+  - Distractions only get him half the time. Otherwise it's "MEH." and he ignores that one for a few seconds.
+  - An old hip injury: his run bar runs out 1 second sooner.
+- **Dashy** (very fluffy grey and white Klee Kai, a bit smaller) is **Your Queen!**
+  - Cats keep their distance and never swipe her, and she ignores critters, birds and moths (toys and the TV still get her). Rain never slows her.
+  - She's getting on, so her run and zoomies are 30% slower. She takes small, quick steps.
+
+"Distractions" means chases and fixations (toys, the TV). Choose Your Dog shows three dogs at a time: use the arrows to scroll. The tug-of-war and rival dog is a random one of the others each level.
 
 ### Difficulty
 | | Easy | Medium | Hard |
@@ -49,13 +66,13 @@ A retro pixel-art browser game (Stardew Valley-style art). Pick your Staffy and 
 | Distractions | Fewer | Normal | More |
 
 ### The 50 levels
-Every place comes in variants: **outdoors** (Park, Veggie Garden, Pool Yard, Dog Park, Beach, Market) can be sunny, rainy or night; **indoors** (House, Garage, Vet, Pet Store) can be day or night. There are **50 levels** in five sections of ten: 30 snack hunts (every place and variant, plus seven harder "II" remixes with new layouts), 8 Menace Runs, 6 Fetch and 6 Beg levels. Each place shows up in daylight before its rainy and night versions, and the levels get busier as you go.
+Every place comes in variants: **outdoors** (Park, Veggie Garden, Pool Yard, Dog Park, Beach, Market) can be sunny, rainy or night; **indoors** (House, Garage, Vet, Pet Store) can be day or night. There are **50 levels** in five sections of ten: 15 snack hunts (12 places and variants, plus three harder "II" remixes), and 35 special levels: 8 Menace Runs, 6 Fetch, 6 Beg, 5 Bird Chase, 5 Lizard Boop and 5 Kitchen. There are never more than two snack hunts in a row, and never the same kind of special level twice in a row. Each place shows up in daylight before its rainy and night versions, and the levels get busier as you go. (Saves from before Bird Chase, Lizard Boop and Kitchen came in keep their stars on the levels that stayed; the 15 snack hunts they replaced are gone.)
 
-1 Park · 2 Veggie Garden · 3 House · **4 Menace Run: Park** · 5 Pool Yard · 6 Dog Park · **7 Fetch: Park** · 8 Garage · **9 The Market (beg)** · 10 Beach
-11 Vet · **12 Menace Run: Veggie Garden** · 13 Pet Store · 14 Rainy Park · **15 Fetch: Beach** · 16 House at Night · **17 The Family Party (beg)** · 18 Rainy Veggie Garden · **19 Menace Run: Pool Yard** · 20 Park at Night
-21 Rainy Pool Yard · **22 Fetch: Dog Park** · 23 Garage at Night · **24 Menace Run: Beach** · 25 Veggie Garden at Night · **26 The Rainy Market (beg)** · 27 Rainy Dog Park · **28 Menace Run: Rainy Park** · 29 Vet at Night · 30 Beach at Night
-**31 Fetch: Rainy Park** · 32 Park II · **33 The Party at Night (beg)** · 34 Pool Yard at Night · **35 Menace Run: Dog Park** · 36 Rainy Beach · 37 Veggie Garden II · **38 Fetch: Rainy Beach** · 39 Dog Park at Night · **40 The Night Market (beg)**
-41 Pet Store at Night · **42 Menace Run: Rainy Pool Yard** · 43 Garage II · **44 Fetch: Park at Night** · 45 Beach II · **46 Market II (beg)** · 47 Dog Park II · 48 Pet Store II · 49 Vet II · **50 Menace Run: Dog Park at Night**
+1 Park · 2 Veggie Garden · **3 Bird Chase: Park** · 4 House · **5 Menace Run: Park** · 6 Pool Yard · **7 Lizard Boop: Veggie Garden** · **8 Kitchen: Breakfast** · **9 The Market (beg)** · 10 Dog Park
+**11 Fetch: Park** · 12 Garage · **13 Bird Chase: Beach** · 14 Beach · **15 Menace Run: Veggie Garden** · **16 Lizard Boop: Pool Yard** · 17 Vet · **18 Kitchen: Lunch** · **19 Fetch: Beach** · 20 Rainy Park
+**21 The Family Party (beg)** · **22 Menace Run: Pool Yard** · 23 Pet Store · **24 Bird Chase: Dog Park** · **25 Fetch: Dog Park** · 26 House at Night · **27 Lizard Boop: Veggie Garden II** · **28 Menace Run: Beach** · **29 Kitchen: Dinner** · **30 The Rainy Market (beg)**
+31 Garage at Night · **32 Bird Chase: Rainy Park** · **33 Fetch: Rainy Beach** · 34 Park II · **35 Menace Run: Rainy Pool Yard** · **36 Lizard Boop: Pool Yard II** · **37 The Party at Night (beg)** · **38 Kitchen: Sunday Roast** · **39 Menace Run: Dog Park** · **40 Fetch: Rainy Park**
+41 Beach II · **42 Bird Chase: Beach at Night** · **43 The Night Market (beg)** · **44 Lizard Boop: Veggie Garden at Night** · **45 Menace Run: Rainy Park** · **46 Kitchen: Midnight Snack** · 47 Dog Park II · **48 Fetch: Park at Night** · **49 Market II (beg)** · **50 Menace Run: Dog Park at Night**
 
 **The ending:** finish level 50 and pick **THE END: TIME FOR BED** for a bedtime story: your dog trots in, curls up in its bed by the fire and falls fast asleep ("SCHMOOP QUEST COMPLETE! WHAT A BIG DAY I'VE HAD. I CAN'T WAIT TO DO IT ALL OVER AGAIN TOMORROW."), with your total stars out of 150. After that, the title screen's **Bedtime Story** and the last tile in Choose Level play it again.
 
@@ -65,7 +82,10 @@ Every place comes in variants: **outdoors** (Park, Veggie Garden, Pool Yard, Dog
 - **Menace Run** (Park, Veggie Garden, Pool Yard, Beach, Dog Park, some rainy or at night): 30 seconds of zoomies that never run out, on a map stuffed with 40-90 things to smash (bins, wheelie bins, cones, pot plants, gnomes, boxes, garden chairs...). Every crash scores, with the combo; run into a stick or a shoe and your dog grabs it and shakes it about. It's a race: the other dog (Bobbin if you're Harley, Harley if you're Bobbin) is smashing things too, and at the Dog Park every dog is a menace. Stars: 10 / 18 / 28 crashes, or 3 stars for finishing first with 18+. Fast music (176 BPM, faster in the last 5 seconds).
 - **Fetch** (Park, Beach, Dog Park, some rainy or at night): the owner asks "DO YOU WANT THE BALL?", spins round three times and flings it anywhere in the park (sometimes into a bush). Race the other dog to it (an arrow shows where it went for a second, then sniff to find it), grab it and bring it back to her. Bump into whoever's carrying it to steal it. 5 throws, 25 seconds each. Stars: 1 / 3 / 4+ balls. At the **Dog Park** every dog chases the ball: any of them can grab it or steal it, a park dog that gets it runs off and drops it after a few seconds, and the results name the **ball hog**.
 - **Beg** (The Market, rainy and at night, Market II, The Family Party and The Party at Night): hold **W** next to someone and your dog sits, then begs on its back legs while a cute meter fills. Some say "OH LOOK HOW CUTE YOU ARE! HERE YOU GO!" and drop a snack; others say "NO WAY, THIS IS MY PIZZA!" (whatever they're eating), and plenty can't make up their mind ("HMM... MAYBE LATER?", a ? over their head): ask them again a few seconds later and they decide. Otherwise each person can be begged once (a Y or X over their head). Get 10 snacks before time runs out (100 / 90 / 75 seconds). Now and then someone leaves a plate on a table: sneak up and pinch it (it counts!), but if anyone sees you it's "HEY! BAD DOG!" (-5 seconds and nobody nearby will feed you for a while). The market has food stalls, food trucks (hot chips, tacos, ice cream, pizza), picnic tables, bunting, and a seagull that swoops for snacks you haven't picked up yet.
-- Menace Run and Fetch need 1 star to unlock the next level.
+- **Bird Chase** (Park, Beach, Dog Park, some rainy or at night): side-on. It opens with a little scene: your dog's sniffing about, spots a slice of pizza, trots over... and a magpie (a seagull at the beach) swoops down, grabs it and flies off ("MINE!"). Press Space, click or tap to skip it. Then the dog runs by itself, fast, barking away at the bird (WOOF! ARF! WOOF WOOF!), and you jump: **Space / Up / W**, a click, or a tap anywhere on a phone; hold it for a higher jump. In the way: fallen branches, logs, bushes, puddles, knocked-over bins, cones, soccer balls and skateboards rolling at you, and other dogs trotting at you (the timing has to be just right). At the beach it's sandcastles, buckets, eskies, rock pools, seaweed, rocks, scuttling crabs and bouncing beach balls; at the dog park, agility jumps, water troughs and lots more dogs. Obstacles come singly, or in quick **doubles and triples** (jump, land, jump straight away; triples from the second Bird Chase, more of them later on and on Hard). **Park benches** are too long to jump: jump up onto the seat, then jump again over the far armrest. Trip once and you fall behind (the bird pulls ahead); trip twice and it gets away (replay). Keep going for 60 seconds and the bird, sick of being barked at, drops the pizza: the dog eats it, very happy, in a shower of hearts. Bones float over some obstacles. Stars: 1 for getting the pizza back, 2 with no trips, 3 with no trips and 3/4 of the bones. It gets a bit faster through the run, and each Bird Chase is a little faster and busier than the last. Its own high-energy music (184 BPM, faster in the last 5 seconds).
+- **Lizard Boop** (two in the Veggie Garden, two in the Pool Yard, one in the Veggie Garden at night with geckos): a small yard with two long garden beds, 8 holes in each, seen a little closer in than the other levels (both beds always on screen). Lizards pop their heads up, look about, flick their tongues, and duck back down after a couple of seconds. Run up to one while it's up and boop it on the nose. Boop 15 before time runs out (75 / 60 / 45 seconds on Easy / Medium / Hard); quick boops in a row make a combo. Hard has quicker lizards, more up at once, and the odd blue-tongue that opens wide and hisses (a blue "!"): boop that one and it bites (-3 seconds). Stars for time to spare, like Beg.
+- **Kitchen** (Breakfast, Lunch, Dinner, Sunday Roast, Midnight Snack): red light, green light. Your owner cooks along the benches at the top; your dog starts on the rug at the bottom ("kitchen!" is the command to sit back out of the kitchen). Food falls off the bench now and then and rolls (sausages, tomatoes, peas) or skids (toast, cheese) to a spot somewhere on the floor. A **traffic light** (top right, and a small one beside the owner) says when you can move: **green** while they cook with their back turned (humming): move (D is faster but noisy; a bark or too much running and it's "HUH?"); **amber** for a moment when the humming stops, before they turn round or set off along the benches: stop!; **red** while they walk side-on, turn or look: don't move at all. Any movement on red (or standing right under them while they look) and it's "HEY! OUT OF THE KITCHEN, NAUGHTY BOY!" (or GIRL), and your dog trots back to the rug. Snaffle 10 bits in 90 seconds; bits left too long get swept up. On Hard the amber warning is shorter, and from the third Kitchen the humming sometimes stops as a fake-out (amber, then back to green). Stars for time to spare.
+- Menace Run, Fetch, Bird Chase, Lizard Boop and Kitchen need 1 star to unlock the next level.
 - In the rain, special levels start with the raincoat on (no raincoat hunt). At the rainy market, shoppers carry umbrellas; the night market is strung with lights; Market II is packed, stingier, and the seagull's hungrier.
 
 - **Park:** treats in the open and hidden in bushes, plus a golden bone.
@@ -146,6 +166,7 @@ style.css          centres the canvas and keeps pixels crisp; styles the on-scre
 manifest.json      "Add to Home Screen" app details; icon-192.png / icon-512.png are its Harley icon
 js/art/painter.js  pixel painter: shapes auto-shaded with colour ramps and outlined
 js/art/font.js     5x7 bitmap font and drawText()
+js/art/runner.js   Bird Chase art: the thief birds (magpie, seagull) and the side-on obstacles
 js/art/dogs.js     Harley & Bobbin: the DOGS table (names, colours, traits) and the code that slices
                    the dog sprite sheets into animations
 js/art/dogsheets.js  the dog sprite sheets as data (generated: don't edit by hand)
@@ -161,11 +182,15 @@ js/touch.js        on-screen controls for phones and tablets (joystick, buttons,
                    send the same key presses as the keyboard; game.js tells it which screen is showing
 js/audio.js        sound effects, the rain loop and the chiptune music (sunny, rainy, spooky garage, cosy
                    indoors, menu, mini-games), all synthesised in code (no audio files)
-js/world.js        the 50 levels, difficulty table, snacks, a generator for each place (plus the market), and the special-level dressing (Menace Run, Fetch, Beg)
+js/world.js        the 50 levels, difficulty table, snacks, a generator for each place (plus the market), the special-level dressing (Menace Run, Fetch, Beg), and the Lizard Boop yard and the Kitchen
 js/game.js         game loop, input, all gameplay systems, menus, HUD and screens
 art_src/           source art for the dogs: Sprite Fusion frames, and build_dog_sheets.py, which
                    lines the frames up, recolours Bobbin, adds the raincoat and bandage, and writes
                    js/art/dogsheets.js (run: python3 art_src/build_dog_sheets.py)
+                   build_new_dogs.py packs the five newer dogs (each with its own cell size) from
+                   art_src/spritefusion/newdogs/, and paints Whiskey from Bean's frames. Their
+                   Sprite Fusion jobs are made by newdogs/make_jobs.py and run by newdogs/run_jobs.sh
+                   (via art_src/sf_client.py, key in ~/.config/spritefusion/key)
 ```
 
 The dogs are pixel art from Sprite Fusion, animated: trotting, sprinting (running, zoomies, chases),

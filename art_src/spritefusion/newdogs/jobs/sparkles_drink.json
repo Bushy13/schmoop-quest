@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog laps up water from the ground with its tongue, head down, its head bobbing gently with each lap. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles/drinkPose/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "drink"
+ ]
+}

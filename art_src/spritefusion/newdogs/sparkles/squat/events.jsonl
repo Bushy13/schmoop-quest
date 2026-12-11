@@ -1,0 +1,16 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_7ce01db2-8c93-481b-87c4-7442928655a8", "operation": "animate", "credits": {"reserved": 15, "remaining": 1005}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "728c9840-39ae-4813-aff4-dcffa2eecdcc", "type": "animation", "createdAt": "2026-12-11T02:11:17.185Z", "updatedAt": "2026-12-11T02:11:17.185Z", "prompt": "The dog bends its back legs and squats right down low with its rump near the ground and tail raised, as if doing a poo, holds the squat, then stands back up. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/728c9840-39ae-4813-aff4-dcffa2eecdcc/animation.webp?v=1796955077185", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "squat"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/728c9840-39ae-4813-aff4-dcffa2eecdcc/source.png?v=1796955077185", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/728c9840-39ae-4813-aff4-dcffa2eecdcc/spritesheet.png?v=1796955077185", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1005}}}

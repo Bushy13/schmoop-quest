@@ -1,0 +1,13 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_2276cb66-242e-4362-8559-d99e11fed36c", "operation": "animate", "credits": {"reserved": 15, "remaining": 1770}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "578ea1e6-04c3-4b50-a6cf-bc0e49201b2d", "type": "animation", "createdAt": "2026-12-11T01:19:20.706Z", "updatedAt": "2026-12-11T01:19:20.706Z", "prompt": "The dog breaks into a flat-out gallop: a fast running cycle with the body stretching long and bunching up, front legs reaching far forward and back legs kicking far back, ears flying back. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/578ea1e6-04c3-4b50-a6cf-bc0e49201b2d/animation.webp?v=1796951960706", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "sprint"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/578ea1e6-04c3-4b50-a6cf-bc0e49201b2d/source.png?v=1796951960706", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/578ea1e6-04c3-4b50-a6cf-bc0e49201b2d/spritesheet.png?v=1796951960706", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1770}}}

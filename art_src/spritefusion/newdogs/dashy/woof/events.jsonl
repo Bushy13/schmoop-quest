@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_15645e3e-3c79-460a-8d93-a24ab314eeb4", "operation": "animate", "credits": {"reserved": 15, "remaining": 525}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "84c149af-17b7-4eb6-b7bc-6e8179f1065c", "type": "animation", "createdAt": "2026-12-11T02:43:39.143Z", "updatedAt": "2026-12-11T02:43:39.143Z", "prompt": "The dog barks loudly again and again: mouth opening wide and closing, head jerking up with each bark, front feet bracing. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/84c149af-17b7-4eb6-b7bc-6e8179f1065c/animation.webp?v=1796957019143", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "woof"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/84c149af-17b7-4eb6-b7bc-6e8179f1065c/source.png?v=1796957019143", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/84c149af-17b7-4eb6-b7bc-6e8179f1065c/spritesheet.png?v=1796957019143", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 525}}}

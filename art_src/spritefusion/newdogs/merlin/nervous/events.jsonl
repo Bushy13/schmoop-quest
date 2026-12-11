@@ -1,0 +1,12 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_186060e7-7d3e-4297-9d42-3479e3616a9a", "operation": "animate", "credits": {"reserved": 15, "remaining": 1755}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "eb7c60e5-ee2c-4107-b6a6-22981445acbb", "type": "animation", "createdAt": "2026-12-11T01:20:19.931Z", "updatedAt": "2026-12-11T01:20:19.931Z", "prompt": "The dog gets scared: it crouches down low, tucks its tail between its legs, flattens its ears back, then trembles and looks around nervously while staying crouched. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/eb7c60e5-ee2c-4107-b6a6-22981445acbb/animation.webp?v=1796952019931", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "nervous"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/eb7c60e5-ee2c-4107-b6a6-22981445acbb/source.png?v=1796952019931", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/eb7c60e5-ee2c-4107-b6a6-22981445acbb/spritesheet.png?v=1796952019931", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1755}}}

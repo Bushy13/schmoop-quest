@@ -1,0 +1,13 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_0f7eef2c-8e7d-4785-b347-6aff271afaf1", "operation": "animate", "credits": {"reserved": 15, "remaining": 885}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "b165f622-3b3a-4f12-bd4b-a627b08bf722", "type": "animation", "createdAt": "2026-12-11T02:19:22.209Z", "updatedAt": "2026-12-11T02:19:22.209Z", "prompt": "The soaking wet dog does a violent full-body wet-dog shake: its body twists hard left and right, its head and ears flap wildly, its fur flies out in all directions and lots of blue water droplets spray off it all around. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b165f622-3b3a-4f12-bd4b-a627b08bf722/animation.webp?v=1796955562209", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "shakewet"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b165f622-3b3a-4f12-bd4b-a627b08bf722/source.png?v=1796955562209", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b165f622-3b3a-4f12-bd4b-a627b08bf722/spritesheet.png?v=1796955562209", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 885}}}

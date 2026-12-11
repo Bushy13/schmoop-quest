@@ -1,0 +1,16 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_e1dcd842-5b69-45b8-8310-5fa0494ccdca", "operation": "animate", "credits": {"reserved": 15, "remaining": 1095}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "9e8a8069-5169-4405-8788-afd67e3fa46d", "type": "animation", "createdAt": "2026-12-11T02:04:49.937Z", "updatedAt": "2026-12-11T02:04:49.937Z", "prompt": "The dog sits happily, panting with its tongue out and mouth open, wagging its tail. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9e8a8069-5169-4405-8788-afd67e3fa46d/animation.webp?v=1796954689937", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "happy"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9e8a8069-5169-4405-8788-afd67e3fa46d/source.png?v=1796954689937", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9e8a8069-5169-4405-8788-afd67e3fa46d/spritesheet.png?v=1796954689937", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1095}}}

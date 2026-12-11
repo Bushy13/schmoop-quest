@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_ba5af2fa-cce7-4893-b0c0-eec3da8584f5", "operation": "animate", "credits": {"reserved": 15, "remaining": 750}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "65c3c5a8-5fe2-480c-ac36-e6c59245c3b8", "type": "animation", "createdAt": "2026-12-11T02:29:03.798Z", "updatedAt": "2026-12-11T02:29:03.798Z", "prompt": "The dog sits happily, panting with its tongue out and mouth open, wagging its tail. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/65c3c5a8-5fe2-480c-ac36-e6c59245c3b8/animation.webp?v=1796956143798", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "happy"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/65c3c5a8-5fe2-480c-ac36-e6c59245c3b8/source.png?v=1796956143798", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/65c3c5a8-5fe2-480c-ac36-e6c59245c3b8/spritesheet.png?v=1796956143798", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 750}}}

@@ -1,0 +1,15 @@
+{
+ "operation": "style-reference",
+ "prompt": "Pixel art dog in exactly the same style, outline, shading and side-on standing pose as the reference: full body, standing on all four legs, side view facing right, tail visible, transparent background. An Alaskan Klee Kai: a small husky-like dog, extremely fluffy and puffy, a very thick grey and white coat, a grey back and a white face mask, white chest, belly and legs, pointed upright triangular ears, pale blue eyes, a black nose and a big fluffy tail curled up over the back.",
+ "size": 64,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/jobs/../../frames/dirs2_E.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy"
+ ]
+}

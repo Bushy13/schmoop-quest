@@ -1,0 +1,15 @@
+{
+ "operation": "style-reference",
+ "prompt": "Pixel art dog in exactly the same style, outline, shading and side-on standing pose as the reference: full body, standing on all four legs, side view facing right, tail visible, transparent background. A Maremma sheepdog: large, sturdy, thick shaggy pure white double coat with a slight cream tint on the ears, a fluffy ruff around the neck, feathered legs, a long bushy low-hanging tail, a broad head with dark brown eyes, a black nose and small V-shaped ears that hang down. Big gentle livestock guardian dog.",
+ "size": 96,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/jobs/../../frames/dirs2_E.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin"
+ ]
+}

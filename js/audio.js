@@ -76,13 +76,14 @@ const Sfx = (() => {
     golden()   { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, { delay: i * 0.07, type: 'triangle', vol: 0.12 })); },
     sniff()    { noise(0.08); noise(0.08, { delay: 0.14 }); noise(0.1, { delay: 0.28 }); },
     bark()     { tone(520, 0.12, { slide: 260, vol: 0.1, type: 'sawtooth' }); tone(560, 0.14, { slide: 280, delay: 0.18, vol: 0.1, type: 'sawtooth' }); },
+    jump()     { tone(320, 0.09, { slide: 640, type: 'square', vol: 0.045 }); },
     tick()     { tone(1200, 0.03, { vol: 0.04 }); },
     zoomies()  { [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.06, { delay: i * 0.04, vol: 0.07 })); },
     hiss()     { noise(0.35, { freq: 4200, vol: 0.25 }); },
     distract() { tone(400, 0.15, { slide: 900, type: 'triangle', vol: 0.1 }); tone(900, 0.1, { delay: 0.16, type: 'triangle', vol: 0.1 }); },
     whistle()  { tone(1400, 0.15, { type: 'sine', vol: 0.08 }); tone(1100, 0.35, { delay: 0.18, slide: 1700, type: 'sine', vol: 0.08 }); },
     call()     { tone(660, 0.18, { type: 'triangle', vol: 0.12 }); tone(520, 0.32, { delay: 0.2, slide: 480, type: 'triangle', vol: 0.12 }); },
-    woof()     { tone(480 + Math.random() * 80, 0.09, { slide: 240, vol: 0.09, type: 'sawtooth' }); noise(0.05, { freq: 900, vol: 0.08 }); },
+    woof(v = 1, delay = 0) { const f = 460 + Math.random() * 120; tone(f, 0.09, { slide: f / 2, vol: 0.09 * v, type: 'sawtooth', delay }); noise(0.05, { freq: 900, vol: 0.08 * v, delay }); },
     whimper()  { tone(950, 0.25, { slide: 650, type: 'sine', vol: 0.07 }); tone(900, 0.3, { delay: 0.3, slide: 560, type: 'sine', vol: 0.06 }); },
     splash()   { noise(0.3, { freq: 700, vol: 0.18 }); noise(0.2, { delay: 0.08, freq: 1600, vol: 0.08 }); },
     menu()     { tone(880, 0.04, { vol: 0.05, type: 'triangle' }); },
@@ -206,6 +207,18 @@ const Music = (() => {
       ['G5 B5 D6 B5 G5 B5 D6 G6', 'C3 C4 C3 C4 D3 D4 D3 D4', 'C4 E4 G4'],
       ['F#6 . D#6 . B5 . . .', 'B2 B3 B2 B3 B2 . B1 .', 'B3 D#4 F#4'],
     ] },
+    // Bird Chase: a galloping, high-energy run in D minor - a driving octave bass, a heroic lead
+    // that climbs, and a kick on every beat
+    chase: { bpm: 184, lead: ['square', 0.034], bass: ['square', 0.042], arp: 0.013, drums: 'k h s k k h s h', bars: [
+      ['D5 F5 A5 D6 . A5 F5 A5', 'D2 D3 D2 D3 D2 D3 D2 D3', 'D4 F4 A4'],
+      ['C6 . A5 F5 G5 A5 C6 .', 'F2 F3 F2 F3 F2 F3 F2 F3', 'F4 A4 C5'],
+      ['A#5 . G5 D5 G5 A#5 D6 .', 'A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2', 'G4 A#4 D5'],
+      ['A5 . E5 C#5 E5 A5 C#6 E6', 'A1 A2 A1 A2 A1 A2 C#2 E2', 'A4 C#5 E5'],
+      ['D6 . D6 C6 A5 . F5 A5', 'D2 D3 D2 D3 D2 D3 D2 D3', 'D4 F4 A4'],
+      ['G5 A5 A#5 . A5 G5 F5 E5', 'G2 G3 G2 G3 G2 G3 G2 G3', 'G4 A#4 D5'],
+      ['F5 G5 A5 C6 A#5 A5 G5 F5', 'A#1 A#2 A#1 A#2 C2 C3 C2 C3', 'F4 A4 C5'],
+      ['E5 . A5 . C#6 . E6 .', 'A1 A2 A1 A2 A1 . A1 .', 'A4 C#5 E5'],
+    ] },
     // Mini-games: a tense, driving loop
     tense: { bpm: 150, lead: ['square', 0.02], bass: ['square', 0.03], arp: 0.014, drums: 'k h s h k k s h', bars: [
       ['. . . . . . . .', 'A2 A2 A3 A2 A2 A2 A3 A2', 'E5 A5 C6'],
@@ -217,6 +230,10 @@ const Music = (() => {
   const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
   const freq = n => { const m = n.match(/^([A-G][#b]?)(\d)$/); return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12); };
   TUNES.menaceFast = { ...TUNES.menace, bpm: 200 }; // the last few seconds of a Menace Run: faster still
+  TUNES.chaseFast = { ...TUNES.chase, bpm: 208 };    // the last few seconds of a Bird Chase
+  TUNES.boop = { ...TUNES.sunny, bpm: 148, drums: 'k h s h k k s h' }; // Lizard Boop: the sunny tune, sped up and bouncier
+  TUNES.boopFast = { ...TUNES.boop, bpm: 172 };
+  TUNES.kitchen = { ...TUNES.cosy, bpm: 112 }; // Kitchen: the cosy tune, a touch perkier (it ducks right down whenever they turn round)
   // Pre-split every bar into step arrays
   for (const tune of Object.values(TUNES)) tune.steps = tune.bars.map(([lead, bass, chord]) => ({ lead: lead.split(' '), bass: bass.split(' '), chord: chord.split(' ') }));
 

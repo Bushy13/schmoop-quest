@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_22b38844-bb81-49f0-a4b8-ec9d92d852ee", "operation": "animate", "credits": {"reserved": 15, "remaining": 225}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "b2b5c43b-48fb-4bbb-a261-751d544931f6", "type": "animation", "createdAt": "2026-12-11T03:07:05.029Z", "updatedAt": "2026-12-11T03:07:05.029Z", "prompt": "The dog runs happily in a bouncy run cycle, legs moving fully, tail wagging, ears bouncing. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b2b5c43b-48fb-4bbb-a261-751d544931f6/animation.webp?v=1796958425029", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_run"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b2b5c43b-48fb-4bbb-a261-751d544931f6/source.png?v=1796958425029", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b2b5c43b-48fb-4bbb-a261-751d544931f6/spritesheet.png?v=1796958425029", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 225}}}

@@ -1,0 +1,16 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_cd7fbe9b-1039-4c9c-b571-e4592d2e908e", "operation": "animate", "credits": {"reserved": 15, "remaining": 360}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "0cc74988-80d8-46f8-9c10-249688f02649", "type": "animation", "createdAt": "2026-12-11T02:56:50.286Z", "updatedAt": "2026-12-11T02:56:50.286Z", "prompt": "The dog gets scared: it crouches down low, tucks its tail between its legs, flattens its ears back, then trembles and looks around nervously while staying crouched. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/0cc74988-80d8-46f8-9c10-249688f02649/animation.webp?v=1796957810286", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "nervous"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/0cc74988-80d8-46f8-9c10-249688f02649/source.png?v=1796957810286", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/0cc74988-80d8-46f8-9c10-249688f02649/spritesheet.png?v=1796957810286", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 360}}}

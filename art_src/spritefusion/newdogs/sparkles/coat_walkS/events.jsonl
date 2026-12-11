@@ -1,0 +1,8 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_9a10f718-558b-4a42-a17d-6ef160b0d84b", "operation": "animate", "credits": {"reserved": 15, "remaining": 180}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "4b67fa9e-1975-42a7-be99-4ccb64aff4f8", "type": "animation", "createdAt": "2026-12-11T03:10:12.008Z", "updatedAt": "2026-12-11T03:10:12.008Z", "prompt": "The dog in its yellow raincoat walks toward the camera in a natural walk cycle. Front view, stays in place (looping), same size.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4b67fa9e-1975-42a7-be99-4ccb64aff4f8/animation.webp?v=1796958612008", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_walks"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4b67fa9e-1975-42a7-be99-4ccb64aff4f8/source.png?v=1796958612008", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4b67fa9e-1975-42a7-be99-4ccb64aff4f8/spritesheet.png?v=1796958612008", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 180}}}

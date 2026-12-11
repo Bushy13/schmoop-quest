@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The soaking wet dog does a violent full-body wet-dog shake: its body twists hard left and right, its head and ears flap wildly, its fur flies out in all directions and lots of blue water droplets spray off it all around. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "shakeWet"
+ ]
+}

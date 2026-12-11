@@ -48,6 +48,7 @@ const TouchUI = (() => {
   const BUTTONS = [['SNIFF', 'Space', 'sniff'], ['SNEAK', 'KeyA', 'sneak'], ['RUN', 'KeyD', 'run'], ['BARK', 'KeyS', 'bark'], ['BEG', 'KeyW', 'beg']];
   const buttons = {};
   for (const [label, code, name] of BUTTONS) buttons[name] = Object.assign(el('div', `btn btn-${name}`, cluster, label), { code });
+  const jumpZone = Object.assign(el('div', 'jump-zone', root), { code: 'Space' }); // Bird Chase: tap anywhere to jump
   const corner = el('div', 'corner-btn', root);
   const pads = el('div', 'pads', root);
   const padL = Object.assign(el('div', 'pad', pads, '◀'), { code: 'ArrowLeft' });
@@ -80,7 +81,7 @@ const TouchUI = (() => {
     press(target.code);
     try { target.setPointerCapture(e.pointerId); } catch (err) { /* already gone */ }
   }
-  for (const b of [...Object.values(buttons), padL, padR]) {
+  for (const b of [...Object.values(buttons), padL, padR, jumpZone]) {
     b.addEventListener('pointerdown', e => hold(e, b));
   }
   corner.addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); corner.classList.add('down'); tap('Escape'); });
@@ -177,6 +178,7 @@ const TouchUI = (() => {
     const playing = next.state === 'playing';
     root.classList.toggle('playing', playing);
     root.classList.toggle('mini', MINI.includes(next.state));
+    root.classList.toggle('runner', !!next.runner);
     buttons.beg.classList.toggle('hidden', !next.beg);
     buttons.sniff.classList.toggle('ready', !!next.sniffReady);
     // Pause while playing; a back cross on the menus (and on a yes/no question on the title)

@@ -1,0 +1,21 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_a41a08e2-c741-4bf4-9bab-6b66e0231f22", "operation": "animate", "credits": {"reserved": 15, "remaining": 1590}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "c38a2bb0-7368-4949-bdf1-428b02e3cd09", "type": "animation", "createdAt": "2026-12-11T01:30:08.375Z", "updatedAt": "2026-12-11T01:30:08.375Z", "prompt": "The dog barks loudly again and again: mouth opening wide and closing, head jerking up with each bark, front feet bracing. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c38a2bb0-7368-4949-bdf1-428b02e3cd09/animation.webp?v=1796952608375", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "woof"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c38a2bb0-7368-4949-bdf1-428b02e3cd09/source.png?v=1796952608375", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c38a2bb0-7368-4949-bdf1-428b02e3cd09/spritesheet.png?v=1796952608375", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1590}}}

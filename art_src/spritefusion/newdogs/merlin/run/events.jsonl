@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_89cb85cb-c74e-4fd1-b293-f33c579e7924", "operation": "animate", "credits": {"reserved": 15, "remaining": 345}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "4aecdeb1-2ad1-4276-830a-ebb262023585", "type": "animation", "createdAt": "2026-12-11T01:12:46.146Z", "updatedAt": "2026-12-11T01:12:46.146Z", "prompt": "The dog runs happily to the right in a bouncy trotting run cycle, side view, legs moving naturally, tail wagging, ears bouncing. Stays in place (looping run cycle), same size and position.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4aecdeb1-2ad1-4276-830a-ebb262023585/animation.webp?v=1796951566146", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "run"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4aecdeb1-2ad1-4276-830a-ebb262023585/source.png?v=1796951566146", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4aecdeb1-2ad1-4276-830a-ebb262023585/spritesheet.png?v=1796951566146", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 345}}}

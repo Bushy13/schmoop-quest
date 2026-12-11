@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_b28f830f-4ed3-4d24-a6d1-f0fd686e1569", "operation": "animate", "credits": {"reserved": 15, "remaining": 555}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "a063bef1-c83a-4f8b-bd77-5dcb119ab829", "type": "animation", "createdAt": "2026-12-11T02:41:58.502Z", "updatedAt": "2026-12-11T02:41:58.502Z", "prompt": "The dog rears up and stands tall on its hind legs with its front paws raised high, sniffing the air curiously. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a063bef1-c83a-4f8b-bd77-5dcb119ab829/animation.webp?v=1796956918502", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "stand"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a063bef1-c83a-4f8b-bd77-5dcb119ab829/source.png?v=1796956918502", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/a063bef1-c83a-4f8b-bd77-5dcb119ab829/spritesheet.png?v=1796956918502", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 555}}}

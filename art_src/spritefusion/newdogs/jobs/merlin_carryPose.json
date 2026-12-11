@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "carryPose"
+ ],
+ "prompt": "The same dog, same art style, outline, colours and size, side view facing right, standing, now holding a brown wooden stick crosswise in its mouth, the stick sticking out on both sides of its jaws."
+}

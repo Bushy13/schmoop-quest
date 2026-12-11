@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_3f128e86-4982-4f79-85cc-c0a63d232d77", "operation": "animate", "credits": {"reserved": 15, "remaining": 1575}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "d63857ff-ba29-4b07-ac74-6adb13cad19c", "type": "animation", "createdAt": "2026-12-11T01:30:59.080Z", "updatedAt": "2026-12-11T01:30:59.080Z", "prompt": "The dog lowers its head right down to the ground and laps up water with its tongue. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d63857ff-ba29-4b07-ac74-6adb13cad19c/animation.webp?v=1796952659080", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "drink"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d63857ff-ba29-4b07-ac74-6adb13cad19c/source.png?v=1796952659080", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d63857ff-ba29-4b07-ac74-6adb13cad19c/spritesheet.png?v=1796952659080", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1575}}}

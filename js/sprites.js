@@ -19,4 +19,5 @@ const SPRITES = {
   ...buildSceneSprites(),       // trees, bushes
   furniture: buildFurnitureSprites(),
   vacuum: buildVacuumSprite(),
+  runner: buildRunnerSprites(), // Bird Chase: the thief birds and the obstacles
 };

@@ -126,6 +126,11 @@ body.stick-left .btn-beg { left: 0; }
 }
 .corner-btn.down { background: rgba(255, 216, 74, 0.75); color: #2a2230; }
 
+/* Bird Chase: the whole screen is the jump button (the joystick and buttons hide) */
+.jump-zone { position: absolute; inset: 0; display: none; }
+.touch-ui.playing.runner .jump-zone { display: block; pointer-events: auto; }
+.touch-ui.playing.runner .stick-zone, .touch-ui.playing.runner .buttons { display: none; }
+
 /* Tug of war and the snake: tap left, right, left, right... */
 .pads {
   position: absolute;

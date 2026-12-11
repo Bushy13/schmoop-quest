@@ -50,15 +50,35 @@ const PLACE_SNACKS = {
 
 // ---- Levels and difficulty ----
 // 50 hand-ordered levels, in five sections of ten, so difficulty climbs: every place is met in the
-// daytime first, then rain from about level 14 and night from about 16. Outdoors can be sunny, rainy or
-// night; indoors can be day or night. Specials are spread through, never two in a row.
+// daytime first, then rain from about level 18 and night from about 23. Outdoors can be sunny, rainy or
+// night; indoors can be day or night. Never more than two snack hunts in a row, and never the same
+// kind of special level twice in a row, so there's always something different coming up.
 // mode: 'menace' (30s of zoomies, smash things, race the other dogs), 'fetch' (the owner throws the
-// ball, race the other dog for it) or 'beg' (look cute at people for snacks). remix: a harder "II"
-// version of a place with a fresh layout.
-const LEVELS = (() => {
+// ball, race the other dog for it), 'beg' (look cute at people for snacks), 'chase' (a side-on run
+// after the bird that stole your pizza: jump the obstacles) or 'boop' (lizards pop up out of holes in
+// the garden beds: boop 10 of them). remix: a harder "II" version of a place with a fresh layout.
+const LEVEL_SPEC = (() => {
   const L = (area, weather = 'clear', extra = {}) => ({ area, weather, ...extra });
   const M = (area, weather) => L(area, weather, { mode: 'menace' }), F = (area, weather) => L(area, weather, { mode: 'fetch' });
   const B = (area, weather, extra) => L(area, weather, { mode: 'beg', ...extra }), R = area => L(area, 'clear', { remix: true });
+  const C = (area, weather) => L(area, weather, { mode: 'chase' }), Z = (area, weather, extra) => L(area, weather, { mode: 'boop', ...extra });
+  const K = (meal, weather) => L('house', weather, { mode: 'kitchen', meal }); // Kitchen: always the house's kitchen, at a different meal
+  return { L, M, F, B, R, C, Z, K };
+})();
+const LEVELS = (() => {
+  const { L, M, F, B, R, C, Z, K } = LEVEL_SPEC;
+  return [
+    L('park'), L('garden'), C('park'), L('house'), M('park'), L('pool'), Z('garden'), K('BREAKFAST'), B('market'), L('dogpark'),
+    F('park'), L('garage'), C('beach'), L('beach'), M('garden'), Z('pool'), L('vet'), K('LUNCH'), F('beach'), L('park', 'rain'),
+    B('house', 'clear', { party: true }), M('pool'), L('store'), C('dogpark'), F('dogpark'), L('house', 'night'), Z('garden', 'clear', { remix: true }), M('beach'), K('DINNER', 'night'), B('market', 'rain'),
+    L('garage', 'night'), C('park', 'rain'), F('beach', 'rain'), R('park'), M('pool', 'rain'), Z('pool', 'clear', { remix: true }), B('house', 'night', { party: true }), K('SUNDAY ROAST'), M('dogpark'), F('park', 'rain'),
+    R('beach'), C('beach', 'night'), B('market', 'night'), Z('garden', 'night'), M('park', 'rain'), K('MIDNIGHT SNACK', 'night'), R('dogpark'), F('park', 'night'), B('market', 'clear', { remix: true }), M('dogpark', 'night'),
+  ];
+})();
+// The 50 levels before Bird Chase, Lizard Boop and Kitchen took over fifteen of the snack hunts (to move saves
+// across, and so the special levels that moved keep the layouts they had)
+const LEVELS_V4 = (() => {
+  const { L, M, F, B, R } = LEVEL_SPEC;
   return [
     L('park'), L('garden'), L('house'), M('park'), L('pool'), L('dogpark'), F('park'), L('garage'), B('market'), L('beach'),
     L('vet'), M('garden'), L('store'), L('park', 'rain'), F('beach'), L('house', 'night'), B('house', 'clear', { party: true }), L('garden', 'rain'), M('pool'), L('park', 'night'),
@@ -67,6 +87,9 @@ const LEVELS = (() => {
     L('store', 'night'), M('pool', 'rain'), R('garage'), F('park', 'night'), R('beach'), B('market', 'clear', { remix: true }), R('dogpark'), R('store'), R('vet'), M('dogpark', 'night'),
   ];
 })();
+const sameLevel = (a, b) => (a.meal || null) === (b.meal || null) && a.area === b.area && (a.weather || 'clear') === (b.weather || 'clear') && (a.mode || null) === (b.mode || null) && !!a.party === !!b.party && !!a.remix === !!b.remix;
+// An old level number -> the same level's number now (0 if it was one of the snack hunts swapped out)
+function migrateV4Level(old) { const e = LEVELS_V4[old - 1]; return e ? LEVELS.findIndex(n => sameLevel(n, e)) + 1 : 0; }
 const LEVEL_COUNT = LEVELS.length;
 // The 29-level cycle before this (it repeated for ever, busier each time round), kept to move saves across
 const LEVEL_CYCLE_V3 = [
@@ -77,9 +100,9 @@ const LEVEL_CYCLE_V3 = [
   { area: 'garden', weather: 'night' }, { area: 'dogpark', weather: 'rain' }, { area: 'vet', weather: 'night' }, { area: 'beach', weather: 'night' }, { area: 'dogpark', mode: 'menace' },
   { area: 'pool', weather: 'night' }, { area: 'beach', weather: 'rain' }, { area: 'dogpark', weather: 'night' }, { area: 'store', weather: 'night' },
 ];
-function migrateV3Level(old) { // any level of the endless cycle -> the matching one of the 50
+function migrateV3Level(old) { // any level of the endless cycle -> the matching one of the 50 (as they were then)
   const c = LEVEL_CYCLE_V3[(old - 1) % LEVEL_CYCLE_V3.length];
-  return LEVELS.findIndex(e => !e.remix && e.area === c.area && e.weather === (c.weather || 'clear') && (e.mode || null) === (c.mode || null) && !!e.party === !!c.party) + 1;
+  return LEVELS_V4.findIndex(e => !e.remix && e.area === c.area && e.weather === (c.weather || 'clear') && (e.mode || null) === (c.mode || null) && !!e.party === !!c.party) + 1;
 }
 // The 23-level order before the special levels were added (saved progress moves across; and each
 // ordinary place keeps the map layout it had then, so the seeds don't shift)
@@ -104,22 +127,24 @@ function migrateOldLevel(old) { // (to the 23-level order; migrateV2Level and mi
 }
 const AREA_NAMES = { park: 'PARK', garden: 'VEGGIE GARDEN', pool: 'POOL YARD', house: 'HOUSE', garage: 'GARAGE', vet: 'VET', dogpark: 'DOG PARK', beach: 'BEACH', store: 'PET STORE', market: 'MARKET' };
 const OUTDOOR = ['park', 'garden', 'pool', 'dogpark', 'beach', 'market'];
-const MODE_NAMES = { menace: 'MENACE RUN', fetch: 'FETCH', beg: 'BEG' };
+const MODE_NAMES = { menace: 'MENACE RUN', fetch: 'FETCH', beg: 'BEG', chase: 'BIRD CHASE', boop: 'LIZARD BOOP', kitchen: 'KITCHEN' };
 
 function levelInfo(level) {
   level = Math.max(1, Math.min(LEVEL_COUNT, level));
-  const { area, weather, mode = null, party = false, remix = false } = LEVELS[level - 1];
+  const { area, weather, mode = null, party = false, remix = false, meal = null } = LEVELS[level - 1];
   const place = `THE ${weather === 'rain' ? 'RAINY ' : ''}${AREA_NAMES[area]}${weather === 'night' ? ' AT NIGHT' : ''}${remix ? ' II' : ''}`;
   const v2 = LEVEL_CYCLE_V2.findIndex(([a, w]) => a === area && w === weather);
   const name = party ? (weather === 'night' ? 'THE PARTY AT NIGHT' : 'THE FAMILY PARTY')
+    : mode === 'kitchen' ? `KITCHEN: ${meal}`
     : mode === 'beg' ? (weather === 'night' ? 'THE NIGHT MARKET' : place)
     : mode ? `${MODE_NAMES[mode]}: ${place}` : place;
   return {
-    area, weather, mode, party, remix,
+    area, weather, mode, party, remix, meal,
     outdoor: OUTDOOR.includes(area),
     name,
     // the map's seed: ordinary places keep the layouts they had before; remixes and specials get their own
-    seed: mode ? 5000 + level : remix ? 9000 + level : v2 + 1,
+    // (a special level that moved when the new kinds came in keeps the seed of its old number)
+    seed: mode ? 5000 + (LEVELS_V4.findIndex(e => sameLevel(e, LEVELS[level - 1])) + 1 || level) : remix ? 9000 + (LEVELS_V4.findIndex(e => sameLevel(e, LEVELS[level - 1])) + 1 || level) : v2 + 1,
     n: 1 + Math.round((8 * (level - 1)) / (LEVEL_COUNT - 1)) + (remix ? 1 : 0), // how busy the level is: 1 at the start, 9 by the end
   };
 }
@@ -166,12 +191,15 @@ function generateWorld(level, difficulty = 'medium') {
   // (the party at night is an evening do: the house lamps stay on and nobody's asleep in bed)
   const evening = info.party && info.weather === 'night';
   const opts = { ...info, diff: DIFFICULTY[difficulty], rain: info.weather === 'rain', night: info.weather === 'night' && !evening };
-  const gen = { park: generatePark, garden: generateGarden, pool: generatePool, house: generateHouse, garage: generateGarage, vet: generateVet, dogpark: generateDogPark, beach: generateBeach, store: generateStore, market: generateMarket }[info.area];
+  const gen = info.mode === 'boop' ? generateBoopYard : info.mode === 'chase' ? generateChaseStub : info.mode === 'kitchen' ? generateKitchen
+    : { park: generatePark, garden: generateGarden, pool: generatePool, house: generateHouse, garage: generateGarage, vet: generateVet, dogpark: generateDogPark, beach: generateBeach, store: generateStore, market: generateMarket }[info.area];
   const realRandom = Math.random;
   Math.random = seeded(info.seed * 7919 + 1013);
   try {
     const world = { ...gen(opts), area: info.area, name: info.name, weather: info.weather, outdoor: info.outdoor, difficulty, level, mode: info.mode, party: info.party, remix: info.remix };
-    if (opts.night) dressNight(world, opts);
+    if (opts.night && info.mode === 'boop') Object.assign(world, { night: true, dark: true, shade: 'rgba(10,14,48,0.5)' }); // moonlit, with no lamp posts in the way
+    else if (opts.night && info.mode === 'kitchen') Object.assign(world, { night: true, dark: true, shade: 'rgba(16,14,44,0.42)' }); // the kitchen light's on
+    else if (opts.night) dressNight(world, opts);
     if (evening) dressEvening(world);
     if (info.mode) dressMode(world, opts);
     return world;
@@ -196,6 +224,7 @@ function dressMode(world, opts) {
   world.stashes = world.stashes.filter(st => st.kind === 'knock').map(st => ({ ...st, type: null }));
   world.pickups = (world.pickups || []).filter(p => p.kind !== 'raincoat'); // in the rain the dog starts in its raincoat
   if (opts.mode === 'beg') return dressBeg(world, opts);
+  if (opts.mode === 'boop' || opts.mode === 'chase' || opts.mode === 'kitchen') return; // their maps are made for them
   if (opts.night) world.shade = 'rgba(8,12,40,0.5)'; // a brighter night, so there's something to see at full tilt
   // Walkable open ground, by walking distance from the start
   const sx = Math.floor(world.start.x / TILE), sy = Math.floor((world.start.y - 4) / TILE);
@@ -483,8 +512,15 @@ function scatterObjects(grid, kinds, count, x0, y0, x1, y1, allowed, margin = 1)
   return placed;
 }
 
+// Set by the game while it builds a level for a big dog (Merlin), who can't fit through 1-tile gaps
+let BIG_DOG = false;
+
 // Walking distance (in tiles) from the start to every reachable tile, plus the tiles in visit order
 function floodFill(grid, sx, sy) {
+  if (BIG_DOG) {
+    const big = floodFillBig(grid, sx, sy);
+    if (big) return big;
+  }
   const { W, tiles } = grid;
   const dist = new Int16Array(tiles.length).fill(-1);
   const order = [sy * W + sx];
@@ -496,6 +532,27 @@ function floodFill(grid, sx, sy) {
       if (dist[j] === -1 && !SOLID[tiles[j]]) { dist[j] = dist[i] + 1; order.push(j); }
     }
   }
+  return { dist, order };
+}
+
+// The same for a dog two tiles across: it moves between 2x2 blocks of open floor, and a tile is
+// reachable if it's in a block it can reach. null if the start isn't in any open 2x2 block.
+function floodFillBig(grid, sx, sy) {
+  const { W, tiles } = grid, H = tiles.length / W;
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !SOLID[tiles[y * W + x]];
+  const block = (x, y) => open(x, y) && open(x + 1, y) && open(x, y + 1) && open(x + 1, y + 1);
+  const bd = new Int16Array(tiles.length).fill(-1), q = [];
+  for (const [bx, by] of [[sx, sy], [sx - 1, sy], [sx, sy - 1], [sx - 1, sy - 1]]) if (block(bx, by)) { bd[by * W + bx] = 0; q.push(by * W + bx); }
+  if (!q.length) return null;
+  for (let qi = 0; qi < q.length; qi++) {
+    const i = q[qi], x = i % W, y = Math.floor(i / W);
+    for (const [dx, dy] of DIRS) {
+      const j = (y + dy) * W + x + dx;
+      if (bd[j] === -1 && block(x + dx, y + dy)) { bd[j] = bd[i] + 1; q.push(j); }
+    }
+  }
+  const dist = new Int16Array(tiles.length).fill(-1), order = [];
+  for (const i of q) for (const k of [i, i + 1, i + W, i + W + 1]) if (dist[k] === -1) { dist[k] = bd[i]; order.push(k); }
   return { dist, order };
 }
 
@@ -823,6 +880,83 @@ function finishWorld(grid, props, opts) {
     pxW: grid.W * TILE, pxH: grid.H * TILE,
     ground: renderGround(grid),
   };
+}
+
+// ---- Lizard Boop: a small walled yard with two long garden beds, 8 lizard holes in each ----
+// Each bed is 10 tiles by 2; the holes sit in both rows (4 a row), so the top row is booped from the
+// path above the bed and the bottom row from the path below. Paths are 2+ tiles wide all round (Merlin
+// fits). The veggie garden has crops in the beds and the house along the top; the pool yard has
+// flowerbeds and the pool. It all fits on one screen, so you can see every hole.
+const BOOP_HOLE_COLS = [1, 3, 6, 8];
+// Nothing to find, chase or dodge: every list the game looks through, empty
+const emptyBits = () => ({
+  treats: [], digs: [], stashes: [], goal: 0, produce: 0, smells: [], items: [], ducks: [], cats: [], critters: [], pickups: [], hoverers: [],
+  vacuums: [], vets: [], staff: [], carriers: [], guests: [], wetSpots: [], parkDogs: [],
+});
+function generateBoopYard(opts) {
+  const W = 25, H = 15, pool = opts.area === 'pool';
+  const grid = makeGrid(W, H);
+  const { set, get } = grid;
+  if (pool) { fillRect(grid, 1, 1, W - 2, 3, T.DECK); fillRect(grid, 6, 1, 18, 2, T.POOL); }
+  else { fillRect(grid, 1, 1, W - 2, 2, T.HOUSE); fillRect(grid, 8, 3, 16, 3, T.PATIO); }
+  fillRect(grid, 4, 4, 20, 12, T.PATH);
+  for (const x of [4, 5, 19, 20]) for (let y = 4; y <= 12; y++) set(x, y, T.GRASS);
+  for (let x = 4; x <= 20; x++) if (x % 2 === 0) set(x, 8, T.STONE); // stepping stones between the beds
+  const bedTile = pool ? T.FLOWERBED : T.BED, holes = [], plants = [];
+  const crops = shuffle(CROPS.slice());
+  [5, 9].forEach((by, b) => {
+    for (let y = by; y < by + 2; y++) for (let x = 7; x < 17; x++) {
+      set(x, y, bedTile);
+      const hole = BOOP_HOLE_COLS.includes(x - 7);
+      if (hole) holes.push({ x: x * TILE + 16, y: y * TILE + 16, tx: x, ty: y, bed: b, side: y === by ? 'top' : 'bottom' });
+      else if (!pool) plants.push({ x: x * TILE + 16, y: y * TILE + 16, crop: crops[(b * 2 + (x > 11 ? 1 : 0)) % crops.length], ripe: false });
+    }
+  });
+  // The lawn round the edges: trees in the corners, bushes and flowers by the fence
+  grid.treeSize = {};
+  for (const [x, y] of [[1, 4], [23, 4], [1, 12], [23, 12]]) { set(x, y, T.TREE); grid.treeSize[y * W + x] = 'm'; }
+  for (const [x, y] of [[2, 7], [22, 9], [2, 10], [22, 6]]) set(x, y, T.BUSH);
+  for (let i = 0; i < 18; i++) { const x = rand(1, W - 2), y = rand(4, H - 2); if (get(x, y) === T.GRASS && (x < 4 || x > 20 || y > 12)) set(x, y, T.FLOWER); }
+  tryObject(grid, pool ? 'gardenChair' : 'wheelbarrow', 2, 13, [T.GRASS, T.FLOWER]);
+  tryObject(grid, pool ? 'plantBig' : 'wateringCan', 21, 13, [T.GRASS, T.FLOWER]);
+  if (!pool) { tryObject(grid, 'plant', 7, 3, [T.GRASS, T.PATH, T.PATIO]); tryObject(grid, 'plant', 17, 3, [T.GRASS, T.PATH, T.PATIO]); }
+  return finishWorld(grid, {
+    holes, plants, start: { x: 12 * TILE + 16, y: 13 * TILE + 24 },
+    ...emptyBits(),
+    maxRipe: 0, growT: 0,
+  }, opts);
+}
+
+// ---- Kitchen: red light, green light. One screen: the benches along the top (fridge, stove, sink),
+// the lane in front where the owner cooks and walks back and forth, the strip where bits of food land,
+// the floor to sneak across, and the rug at the bottom (the dog's "kitchen!" spot: the start line) ----
+const KITCHEN = { lane: 2, drop: [3, 4], rug: 12, W: 25, H: 14 };
+function generateKitchen(opts) {
+  const { W, H } = KITCHEN;
+  const grid = makeIndoor(W, H, FLOOR_STYLE.kitchen);
+  const add = (kind, x, y) => addObject(grid, kind, x, y);
+  const row = ['fridge', 'counter', 'counter', 'sink', 'counter', 'counter', 'stove', 'counter', 'counter', 'counter', 'stove', 'counter', 'sink', 'counter', 'counter', 'counter', 'counter', 'counter', 'counter', 'fridge'];
+  row.forEach((k, i) => add(k, 2 + i, 1));
+  add('plantSmall', 1, 1); add('bin', 22, 1); add('plantBig', 23, 1);
+  for (let y = KITCHEN.rug; y < H - 1; y++) for (let x = 1; x < W - 1; x++) grid.set(x, y, T.RUG);
+  add('dogBed', 1, KITCHEN.rug); add('plantBig', 23, KITCHEN.rug);
+  // where the owner stops to cook (the stoves, the sinks, the chopping boards in between)
+  const stations = [5, 8, 12, 14, 18].map(x => ({ x: x * TILE + 16 }));
+  return finishWorld(grid, {
+    ...emptyBits(), stations, laneY: KITCHEN.lane * TILE + 24, dropY: [KITCHEN.drop[0] * TILE + 12, KITCHEN.drop[1] * TILE + 20], rugY: KITCHEN.rug * TILE,
+    start: { x: 12 * TILE + 16, y: KITCHEN.rug * TILE + 26 }, doors: [],
+    lights: [{ x: 8 * TILE, y: 2 * TILE, r: 170, colour: '255,236,190' }, { x: 17 * TILE, y: 2 * TILE, r: 170, colour: '255,236,190' }],
+  }, opts);
+}
+
+// ---- Bird Chase: a side-on run, drawn by game.js. This is just a stand-in map so everything that
+// expects a world still has one ----
+function generateChaseStub(opts) {
+  const grid = makeGrid(25, 15);
+  return finishWorld(grid, {
+    start: { x: 12 * TILE + 16, y: 7 * TILE + 24 },
+    ...emptyBits(),
+  }, opts);
 }
 
 // ---- The park ----

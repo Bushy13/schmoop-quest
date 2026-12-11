@@ -1,0 +1,14 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_f05380d2-85fd-457f-9565-108587cf65a5", "operation": "animate", "credits": {"reserved": 15, "remaining": 255}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "c3176cd1-8dde-4519-8ae6-e8466e2aa8ff", "type": "animation", "createdAt": "2026-12-11T03:04:58.893Z", "updatedAt": "2026-12-11T03:04:58.893Z", "prompt": "The dog in its yellow raincoat walks away from the camera in a natural walk cycle. Back view, stays in place (looping), same size.", "width": 77, "height": 77, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c3176cd1-8dde-4519-8ae6-e8466e2aa8ff/animation.webp?v=1796958298893", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "coat_walkn"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c3176cd1-8dde-4519-8ae6-e8466e2aa8ff/source.png?v=1796958298893", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c3176cd1-8dde-4519-8ae6-e8466e2aa8ff/spritesheet.png?v=1796958298893", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 255}}}

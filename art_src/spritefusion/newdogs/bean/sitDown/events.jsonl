@@ -1,0 +1,12 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_506cc0aa-82b4-470a-af10-00f2ca59b7c6", "operation": "animate", "credits": {"reserved": 15, "remaining": 1335}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "b85febcd-291e-46c0-a124-11b10d963cd2", "type": "animation", "createdAt": "2026-12-11T01:49:35.297Z", "updatedAt": "2026-12-11T01:49:35.297Z", "prompt": "The dog sits right down on its haunches, back legs folded under it and front legs straight, then happily wags its tail. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b85febcd-291e-46c0-a124-11b10d963cd2/animation.webp?v=1796953775297", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "sitdown"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b85febcd-291e-46c0-a124-11b10d963cd2/source.png?v=1796953775297", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b85febcd-291e-46c0-a124-11b10d963cd2/spritesheet.png?v=1796953775297", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1335}}}

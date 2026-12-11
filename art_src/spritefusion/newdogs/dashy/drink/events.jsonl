@@ -1,0 +1,16 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_92e914de-36f4-4ecf-9217-e605c2aef8fa", "operation": "animate", "credits": {"reserved": 15, "remaining": 420}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "4daa409c-1a3a-40cc-a19f-1fbf09366b69", "type": "animation", "createdAt": "2026-12-11T02:51:38.700Z", "updatedAt": "2026-12-11T02:51:38.700Z", "prompt": "The dog laps up water from the ground with its tongue, head down, its head bobbing gently with each lap. Side view facing right. Big, clear, lively movement.", "width": 65, "height": 52, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4daa409c-1a3a-40cc-a19f-1fbf09366b69/animation.webp?v=1796957498700", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "drink"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4daa409c-1a3a-40cc-a19f-1fbf09366b69/source.png?v=1796957498700", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4daa409c-1a3a-40cc-a19f-1fbf09366b69/spritesheet.png?v=1796957498700", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 420}}}

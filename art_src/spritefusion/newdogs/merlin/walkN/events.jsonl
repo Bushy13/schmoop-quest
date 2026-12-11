@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_f1866114-76cb-4b37-b17c-a136a0fa6d07", "operation": "animate", "credits": {"reserved": 15, "remaining": 1485}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "019b2a37-e950-46f9-b07f-67586f79a99d", "type": "animation", "createdAt": "2026-12-11T01:38:56.813Z", "updatedAt": "2026-12-11T01:38:56.813Z", "prompt": "The dog walks away from the camera in a natural walk cycle, legs stepping, tail swaying. Back view, stays in place (looping), same size.", "width": 95, "height": 95, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/019b2a37-e950-46f9-b07f-67586f79a99d/animation.webp?v=1796953136813", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "walkn"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/019b2a37-e950-46f9-b07f-67586f79a99d/source.png?v=1796953136813", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/019b2a37-e950-46f9-b07f-67586f79a99d/spritesheet.png?v=1796953136813", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1485}}}

@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "prompt": "Keep this exact grey Chinese Crested dog, same pose, size, side view facing right, style and outline. Changes: the ears are no longer upright: they flop down and hang beside the head like soft drop ears, covered in long silky hair. Give him a longer, fuller beard of silky hair on the chin and muzzle. Make the long head crest, ear hair and beard a mix of white and charcoal black, with noticeably more black streaks through the hair. Keep the grey hairless body, white socks and white tail plume.",
+ "inputs": [
+  {
+   "file": "spritefusion/newdogs/preview_sparkles/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "edit1"
+ ]
+}

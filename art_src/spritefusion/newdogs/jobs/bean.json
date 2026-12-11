@@ -1,0 +1,15 @@
+{
+ "operation": "style-reference",
+ "prompt": "Pixel art dog in exactly the same style, outline, shading and side-on standing pose as the reference: full body, standing on all four legs, side view facing right, tail visible, transparent background. An Irish Wolfhound cross Labrador: tall and lanky with long legs, a deep chest, a wiry scruffy blonde / pale golden coat with shaggy whiskery eyebrows and beard on the muzzle, floppy folded ears, a long thin tail with a slight curve, a black nose and brown eyes.",
+ "size": 80,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/jobs/../../frames/dirs2_E.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean"
+ ]
+}

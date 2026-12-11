@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog gets scared: it crouches down low, tucks its tail between its legs, flattens its ears back, then trembles and looks around nervously while staying crouched. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles_edit1/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "nervous"
+ ]
+}

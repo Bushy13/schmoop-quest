@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_b3931ff9-5880-4761-a74d-de595fbebe5b", "operation": "animate", "credits": {"reserved": 15, "remaining": 450}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "b91020e7-bcc5-4491-954f-5a67a04eccb8", "type": "animation", "createdAt": "2026-12-11T02:49:35.211Z", "updatedAt": "2026-12-11T02:49:35.211Z", "prompt": "The dog walks away from the camera in a natural walk cycle, legs stepping, tail swaying. Her steps are very small and very quick: short little legs pattering rapidly in tiny steps, a quick scurrying gait. Back view, stays in place (looping), same size.", "width": 75, "height": 75, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b91020e7-bcc5-4491-954f-5a67a04eccb8/animation.webp?v=1796957375211", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "walkn"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b91020e7-bcc5-4491-954f-5a67a04eccb8/source.png?v=1796957375211", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/b91020e7-bcc5-4491-954f-5a67a04eccb8/spritesheet.png?v=1796957375211", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 450}}}

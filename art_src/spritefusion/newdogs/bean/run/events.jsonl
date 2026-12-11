@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_b314b431-bdbc-478b-acb2-1756c6214a01", "operation": "animate", "credits": {"reserved": 15, "remaining": 1410}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "39bd666c-72f9-4af3-9176-b362c474fb18", "type": "animation", "createdAt": "2026-12-11T01:44:53.343Z", "updatedAt": "2026-12-11T01:44:53.343Z", "prompt": "The dog runs happily in a bouncy run cycle, legs moving fully, tail wagging, ears bouncing. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/39bd666c-72f9-4af3-9176-b362c474fb18/animation.webp?v=1796953493343", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "run"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/39bd666c-72f9-4af3-9176-b362c474fb18/source.png?v=1796953493343", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/39bd666c-72f9-4af3-9176-b362c474fb18/spritesheet.png?v=1796953493343", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1410}}}

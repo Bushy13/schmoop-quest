@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_f1704dca-0dbb-42b3-a9d1-4685dad70e72", "operation": "animate", "credits": {"reserved": 15, "remaining": 1680}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "daeba0ec-6678-49e1-857f-74d3fc2d885f", "type": "animation", "createdAt": "2026-12-11T01:24:38.111Z", "updatedAt": "2026-12-11T01:24:38.111Z", "prompt": "A red rope toy appears in the dog's mouth and the dog shakes it violently, whipping its head from side to side. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/daeba0ec-6678-49e1-857f-74d3fc2d885f/animation.webp?v=1796952278111", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "shake"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/daeba0ec-6678-49e1-857f-74d3fc2d885f/source.png?v=1796952278111", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/daeba0ec-6678-49e1-857f-74d3fc2d885f/spritesheet.png?v=1796952278111", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1680}}}

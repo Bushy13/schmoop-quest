@@ -1,0 +1,15 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_4744ca93-bfee-460c-a50a-653dd45d4a55", "operation": "animate", "credits": {"reserved": 15, "remaining": 945}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "9c061405-f6c4-45ef-b90a-a7609e837151", "type": "animation", "createdAt": "2026-12-11T02:15:36.333Z", "updatedAt": "2026-12-11T02:15:36.333Z", "prompt": "A red rope toy appears in the dog's mouth and the dog shakes it violently, whipping its head from side to side. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9c061405-f6c4-45ef-b90a-a7609e837151/animation.webp?v=1796955336333", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "shake"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9c061405-f6c4-45ef-b90a-a7609e837151/source.png?v=1796955336333", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/9c061405-f6c4-45ef-b90a-a7609e837151/spritesheet.png?v=1796955336333", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 945}}}

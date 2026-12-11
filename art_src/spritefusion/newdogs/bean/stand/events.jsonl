@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_200e5d36-70a3-449f-ab76-4c7581eac9c4", "operation": "animate", "credits": {"reserved": 15, "remaining": 1245}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "911a9cfe-eb18-452d-8697-917b4d1dcada", "type": "animation", "createdAt": "2026-12-11T01:55:01.612Z", "updatedAt": "2026-12-11T01:55:01.612Z", "prompt": "The dog rears up and stands tall on its hind legs with its front paws raised high, sniffing the air curiously. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/911a9cfe-eb18-452d-8697-917b4d1dcada/animation.webp?v=1796954101612", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "stand"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/911a9cfe-eb18-452d-8697-917b4d1dcada/source.png?v=1796954101612", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/911a9cfe-eb18-452d-8697-917b4d1dcada/spritesheet.png?v=1796954101612", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1245}}}

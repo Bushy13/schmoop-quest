@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog sits happily, panting with its tongue out and mouth open, wagging its tail. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/dashy/sit_pose.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy",
+  "happy"
+ ]
+}

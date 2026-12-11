@@ -1,0 +1,15 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_1a010847-1552-409b-9647-093d49c7c040", "operation": "animate", "credits": {"reserved": 15, "remaining": 690}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "93d1b01d-5bff-4a29-b532-3aec3e00882f", "type": "animation", "createdAt": "2026-12-11T02:33:12.339Z", "updatedAt": "2026-12-11T02:33:12.339Z", "prompt": "The dog lowers its head all the way down until its nose touches the ground, then sniffs along the ground with its nose down, head moving side to side, walking forward slowly. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/93d1b01d-5bff-4a29-b532-3aec3e00882f/animation.webp?v=1796956392339", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "sniff"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/93d1b01d-5bff-4a29-b532-3aec3e00882f/source.png?v=1796956392339", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/93d1b01d-5bff-4a29-b532-3aec3e00882f/spritesheet.png?v=1796956392339", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 690}}}

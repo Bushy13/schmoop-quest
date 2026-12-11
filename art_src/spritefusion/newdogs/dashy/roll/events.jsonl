@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_8ceb474c-1337-4888-ac02-4ae49f46173f", "operation": "animate", "credits": {"reserved": 15, "remaining": 570}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "d001a8fc-cd15-4d40-b211-2602bd4ceaf3", "type": "animation", "createdAt": "2026-12-11T02:41:15.360Z", "updatedAt": "2026-12-11T02:41:15.360Z", "prompt": "The dog lies down and rolls right over onto its back, belly up with all four legs in the air, wriggling happily. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d001a8fc-cd15-4d40-b211-2602bd4ceaf3/animation.webp?v=1796956875360", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "roll"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d001a8fc-cd15-4d40-b211-2602bd4ceaf3/source.png?v=1796956875360", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/d001a8fc-cd15-4d40-b211-2602bd4ceaf3/spritesheet.png?v=1796956875360", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 570}}}

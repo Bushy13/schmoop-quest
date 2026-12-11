@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_2924f207-61bb-404d-9480-c0cd9039c8b7", "operation": "animate", "credits": {"reserved": 15, "remaining": 1650}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "5250f3bb-d56a-4abc-8cf1-dcf56e67645a", "type": "animation", "createdAt": "2026-12-11T01:26:09.585Z", "updatedAt": "2026-12-11T01:26:09.585Z", "prompt": "A brown wooden stick appears held sideways in the dog's mouth and the dog trots along proudly carrying it, legs moving in a trotting cycle. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/5250f3bb-d56a-4abc-8cf1-dcf56e67645a/animation.webp?v=1796952369585", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "carry"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/5250f3bb-d56a-4abc-8cf1-dcf56e67645a/source.png?v=1796952369585", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/5250f3bb-d56a-4abc-8cf1-dcf56e67645a/spritesheet.png?v=1796952369585", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1650}}}

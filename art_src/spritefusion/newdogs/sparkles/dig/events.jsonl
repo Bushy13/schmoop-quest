@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_c448a350-1d44-4b89-9f15-d7229e6f86e8", "operation": "animate", "credits": {"reserved": 15, "remaining": 930}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "aca77ece-b600-4f59-80bf-cdfba09b522a", "type": "animation", "createdAt": "2026-12-11T02:16:29.782Z", "updatedAt": "2026-12-11T02:16:29.782Z", "prompt": "The dog lowers its head and digs a hole in the ground, front paws scraping fast and flinging dirt behind it. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/aca77ece-b600-4f59-80bf-cdfba09b522a/animation.webp?v=1796955389782", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "dig"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/aca77ece-b600-4f59-80bf-cdfba09b522a/source.png?v=1796955389782", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/aca77ece-b600-4f59-80bf-cdfba09b522a/spritesheet.png?v=1796955389782", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 930}}}

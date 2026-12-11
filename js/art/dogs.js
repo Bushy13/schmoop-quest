@@ -6,10 +6,11 @@
 
 const DOGS = {
   harley: {
-    name: 'HARLEY',
+    name: 'HARLEY', pronoun: 'he',
     desc: 'BLACK STAFFY',
     trait: 'anxious',
-    traitName: 'ANXIOUS',
+    traitName: 'ANXIOUS', traitColour: '#9ad0ff',
+    howto: ['WARNING BUBBLES OVER CATS AND CRITTERS.', 'SHIVERS NEAR CATS, AND BIRDS SPOOK HIM.'],
     traitLines: ['+ SPOTS CATS AND CRITTERS EARLY', '- NERVOUS NEAR CATS AND BIRDS'],
     coat: ramp('#111218', '#20222c', '#2c2f3b', '#3a3e4d', '#566076', '#8a95ae'),
     chest: ramp('#5a5e6c', '#9296a8', '#bfc3d0', '#e6e8f0', '#f5f6fa', '#ffffff'),
@@ -19,10 +20,11 @@ const DOGS = {
     tongue: null,
   },
   bobbin: {
-    name: 'BOBBIN',
+    name: 'BOBBIN', pronoun: 'she',
     desc: 'WHITE STAFFY',
     trait: 'deaf',
-    traitName: 'DEAF',
+    traitName: 'DEAF', traitColour: '#ff9ab5',
+    howto: ['NEVER SLOWS DOWN NEAR DANGER, BUT GETS', 'NO WARNINGS - AND SHE CHASES BIRDS.'],
     traitLines: ['+ NEVER SLOWS DOWN NEAR DANGER', '- NO EARLY WARNINGS, CHASES BIRDS'],
     coat: ramp('#5b4b43', '#a39283', '#c9bcae', '#e9e1d6', '#f6f1ea', '#ffffff'),
     chest: ramp('#5b4b43', '#b9ab9d', '#ddd3c8', '#f5f0e9', '#fbf9f5', '#ffffff'),
@@ -31,8 +33,29 @@ const DOGS = {
     mouthLine: '#8a6e62', crease: '#8a7064', innerEar: '#e8a0aa',
     tongue: ramp('#6e1a2c', '#b02f4f', '#d6466a', '#ec6888', '#f79aae', '#ffc8d4'),
   },
+  // The new dogs (2026-12), with the traits the user gave them. The numbers here are read by game.js:
+  //   rainproof: rain never slows them; big: can't fit through 1-tile gaps (Merlin);
+  //   barkRange: how much further their bark sends cats and birds; chaseExtra: seconds added to every
+  //   chase or fixation; chaseChance: how often a distraction gets them at all; ignoresCritters: never
+  //   chases a critter or flyer; catsAvoid: cats keep away; staminaSecs: seconds added to the run bar
+  //   (it lasts about 2.2s); runMult: sprint and zoomies speed; begBonus: chance a refuser gives in anyway.
+  merlin: newDog('MERLIN', 'MAREMMA', 'he', 'giant', 'GENTLE GIANT', '#f4f1e8',
+    ['+ NOT BOTHERED BY RAIN', '- TOO BIG FOR TIGHT GAPS'], { rainproof: true, big: true, howto: ['RAIN NEVER SLOWS HIM DOWN, BUT HE IS', 'TOO BIG FOR GAPS ONE TILE WIDE.'] }),
+  bean: newDog('BEAN', 'WOLFHOUND X LAB', 'he', 'guardian', 'GUARDIAN', '#ffc46a',
+    ['+ LOUD BARK SCARES CATS FROM FURTHER', '- EASILY DISTRACTED: CHASES 1S LONGER'], { barkRange: 1.5, chaseExtra: 1, howto: ['HIS BIG BARK SCARES CATS FROM FURTHER,', 'BUT HE CHASES THINGS 1S LONGER.'] }),
+  whiskey: newDog('WHISKEY', 'WOLFHOUND X LAB', 'she', 'puppy', 'PUPPY!', '#ffd84a',
+    ['+ RUN BAR LASTS 2S LONGER', '+ BETTER AT BEGGING', '- CHASES THINGS 2S LONGER'], { staminaSecs: 2, chaseExtra: 2, begBonus: 0.1, howto: ['PUPPY ENERGY: RUN BAR LASTS 2S LONGER', 'AND BEGS WELL, BUT CHASES 2S LONGER.'] }),
+  sparkles: newDog('SPARKLES', 'CHINESE CRESTED', 'he', 'chill', 'NOT TOO FUSSED', '#b8e0ff',
+    ['+ ONLY CHASES THINGS HALF THE TIME', '- SORE HIP: RUN BAR 1S SHORTER'], { chaseChance: 0.5, staminaSecs: -1, howto: ['ONLY CHASES THINGS HALF THE TIME, BUT', 'A SORE HIP: RUN BAR 1S SHORTER.'] }),
+  dashy: newDog('DASHY', 'KLEE KAI', 'she', 'queen', 'YOUR QUEEN!', '#d9a6ff',
+    ['+ CATS AVOID HER, IGNORES CRITTERS', '+ NOT BOTHERED BY RAIN', '- RUN AND ZOOMIES 30% SLOWER'],
+    { rainproof: true, ignoresCritters: true, catsAvoid: true, runMult: 0.7, stepRate: 1.45,
+      howto: ['CATS AVOID HER, SHE IGNORES CRITTERS', 'AND RAIN. RUN & ZOOMIES 30% SLOWER.'] }), // stepRate: very small, quick steps
 };
-const DOG_ORDER = ['harley', 'bobbin'];
+function newDog(name, desc, pronoun, trait, traitName, traitColour, traitLines, extra = {}) {
+  return Object.assign({ name, desc, pronoun, trait, traitName, traitColour, traitLines, tongue: null }, extra);
+}
+const DOG_ORDER = ['harley', 'bobbin', 'merlin', 'bean', 'whiskey', 'sparkles', 'dashy'].filter(id => DOG_SHEET_DATA[id]);
 
 // Every frame is a 64x66 cell with the feet at (32, 62)
 const DOG_W = DOG_SHEET.cellW, DOG_H = DOG_SHEET.cellH, DOG_FOOT_X = DOG_SHEET.footX, DOG_FOOT_Y = DOG_SHEET.footY;
@@ -41,6 +64,16 @@ const solid = c => ramp(c, c, c, c, c, c);
 // Each dog's face (cropped from the front view), for the tug-of-war meter
 const DOG_FACE = {};
 
+// Bigger and smaller dogs have bigger and smaller cells. A frame's feet are always at the middle of
+// its bottom edge, 4 pixels up: FX/FY give that point for any frame, and drawDogCell draws a frame
+// scaled by k so its feet land where a standard 64x66 cell's would, drawn at (x, y).
+const FX = img => img.width / 2, FY = img => img.height - (DOG_H - DOG_FOOT_Y);
+function drawDogCell(ctx, img, x, y, k, ky = k) {
+  ctx.drawImage(img, x + (DOG_FOOT_X - FX(img)) * k, y + (DOG_FOOT_Y - FY(img)) * ky, img.width * k, img.height * ky);
+}
+// Each dog's cell size (the new dogs' sheets carry their own; Harley's size otherwise)
+const dogCell = id => (DOG_SHEET.cells && DOG_SHEET.cells[id]) || { w: DOG_W, h: DOG_H };
+
 const blankCell = (w = DOG_W, h = DOG_H) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 // Where the mouth is in a frame (cell coordinates), found from the pixels and remembered, so a
@@ -48,19 +81,20 @@ const blankCell = (w = DOG_W, h = DOG_H) => Object.assign(document.createElement
 const MOUTHS = new WeakMap();
 function mouthOf(frame, face) {
   if (MOUTHS.has(frame)) return MOUTHS.get(frame);
-  const px = frame.getContext('2d').getImageData(0, 0, DOG_W, DOG_H).data, on = (x, y) => px[(y * DOG_W + x) * 4 + 3] > 0;
+  const W = frame.width, H = frame.height, s = W / DOG_W;
+  const px = frame.getContext('2d').getImageData(0, 0, W, H).data, on = (x, y) => px[(y * W + x) * 4 + 3] > 0;
   let top = -1;
-  for (let y = 0; y < DOG_H && top < 0; y++) for (let x = 0; x < DOG_W; x++) if (on(x, y)) { top = y; break; }
+  for (let y = 0; y < H && top < 0; y++) for (let x = 0; x < W; x++) if (on(x, y)) { top = y; break; }
   if (top < 0) return null; // not decoded yet: try again next frame
   let m;
-  if (!face) m = { x: DOG_FOOT_X, y: top + 13 }; // front view: the chin, just under the nose
+  if (!face) m = { x: FX(frame), y: top + Math.round(13 * s) }; // front view: the chin, just under the nose
   else {
     // The tip of the nose is the furthest-forward pixel in the head band; the mouth is under it
-    let nx = face > 0 ? -1 : DOG_W, ny = 0;
-    for (let y = top; y < Math.min(DOG_H, top + 24); y++) for (let x = 0; x < DOG_W; x++)
+    let nx = face > 0 ? -1 : W, ny = 0;
+    for (let y = top; y < Math.min(H, top + 24 * s); y++) for (let x = 0; x < W; x++)
       if (on(x, y) && (face > 0 ? x > nx : x < nx)) { nx = x; ny = y; }
     const bx = nx - face * 4;
-    let by = ny; while (by < DOG_H - 1 && by < ny + 10 && on(bx, by + 1)) by++;
+    let by = ny; while (by < H - 1 && by < ny + 10 * s && on(bx, by + 1)) by++;
     m = { x: bx, y: by };
   }
   MOUTHS.set(frame, m);
@@ -80,9 +114,10 @@ function buildDogSprites(d, coat = false) {
 // used where a sheet has none. howl (nose to the moon) is always made here.
 // Each derived cell is drawn once the sheet has loaded, after the frames it's made from.
 const DOG_TOP = 24; // roughly where the top of the dog's back/ears sits in a cell
-function deriveMoves(out, jobs) {
+function deriveMoves(out, jobs, cell) {
+  const DOG_W = cell.w, DOG_H = cell.h, DOG_FOOT_Y = cell.h - 4, DOG_TOP = cell.h - 42;
   const R = out.right, make = draw => {
-    const c = blankCell();
+    const c = blankCell(DOG_W, DOG_H);
     jobs.push(() => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; draw(g); });
     return c;
   };
@@ -117,17 +152,19 @@ function deriveMoves(out, jobs) {
 // Any dog with a sheet in dogsheets.js: Harley, Bobbin, and the dogs at the dog park
 const PARK_DOGS = ['rusty', 'blue', 'fawn', 'choc'];
 function buildSheetSprites(id, coat = false) {
-  const img = new Image();
+  const img = new Image(), cell = dogCell(id), W = cell.w, H = cell.h;
   const out = { right: {}, left: {}, down: {}, up: {} }, jobs = [];
-  DOG_SHEET.rows[coat ? 'coat' : 'plain'].forEach((row, r) => {
+  const rowsOf = (DOG_SHEET.dogRows && DOG_SHEET.dogRows[id]) || DOG_SHEET.rows;
+  if (coat && !DOG_SHEET_DATA[id].coat) return buildSheetSprites(id); // no raincoat (Merlin, Dashy): the plain dog
+  rowsOf[coat ? 'coat' : 'plain'].forEach((row, r) => {
     const frames = [], flipped = [];
     for (let i = 0; i < row.frames; i++) {
-      const c = blankCell(), f = blankCell();
+      const c = blankCell(W, H), f = blankCell(W, H);
       frames.push(c); flipped.push(f);
       jobs.push(() => {
-        c.getContext('2d').drawImage(img, i * DOG_W, r * DOG_H, DOG_W, DOG_H, 0, 0, DOG_W, DOG_H);
+        c.getContext('2d').drawImage(img, i * W, r * H, W, H, 0, 0, W, H);
         const g = f.getContext('2d');
-        g.translate(DOG_W, 0); g.scale(-1, 1); g.drawImage(c, 0, 0);
+        g.translate(W, 0); g.scale(-1, 1); g.drawImage(c, 0, 0);
       });
     }
     if (row.anim === 'bandaged') out.bandaged = frames;
@@ -136,9 +173,14 @@ function buildSheetSprites(id, coat = false) {
   });
   if (!coat) { // the face (for the tug meter), for every dog with a sheet
     const face = DOG_FACE[id] = blankCell(32, 28);
-    jobs.push(() => face.getContext('2d').drawImage(out.down.idle[0], 16, 20, 32, 28, 0, 0, 32, 28));
+    // a 32x28 window over the head (scaled with the dog), from the top of the front view
+    jobs.push(() => {
+      const f = out.down.idle[0], s = W / DOG_W, px = f.getContext('2d').getImageData(0, 0, W, H).data;
+      let top = 0; while (top < H - 1 && ![...Array(W).keys()].some(x => px[(top * W + x) * 4 + 3])) top++;
+      face.getContext('2d').drawImage(f, W / 2 - 16 * s, Math.max(0, top - 2 * s), 32 * s, 28 * s, 0, 0, 32, 28);
+    });
   }
-  if (!PARK_DOGS.includes(id)) deriveMoves(out, jobs);
+  if (!PARK_DOGS.includes(id)) deriveMoves(out, jobs, cell);
   img.onload = () => jobs.forEach(job => job());
   img.src = DOG_SHEET_DATA[id][coat ? 'coat' : 'plain'];
   // The names the game asks for

@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_1d2b320b-6f51-4ae5-9de3-846e55be7875", "operation": "animate", "credits": {"reserved": 15, "remaining": 780}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "236a0470-d72e-4513-865c-520b2215e335", "type": "animation", "createdAt": "2026-12-11T02:27:25.129Z", "updatedAt": "2026-12-11T02:27:25.129Z", "prompt": "The dog trots along proudly carrying the stick in its mouth, legs moving in a lively trotting cycle, tail wagging. The stick stays in its mouth. Side view facing right. Big, clear, lively movement.", "width": 67, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/236a0470-d72e-4513-865c-520b2215e335/animation.webp?v=1796956045129", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "carry"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/236a0470-d72e-4513-865c-520b2215e335/source.png?v=1796956045129", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/236a0470-d72e-4513-865c-520b2215e335/spritesheet.png?v=1796956045129", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 780}}}

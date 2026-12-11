@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_fae741c3-3678-480f-9e9a-d5f651612b57", "operation": "animate", "credits": {"reserved": 15, "remaining": 1290}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "4f34bed1-bd8a-4c74-ac81-98ced3cb1ee4", "type": "animation", "createdAt": "2026-12-11T01:52:40.278Z", "updatedAt": "2026-12-11T01:52:40.278Z", "prompt": "A red rope toy appears in the dog's mouth and the dog shakes it violently, whipping its head from side to side. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4f34bed1-bd8a-4c74-ac81-98ced3cb1ee4/animation.webp?v=1796953960278", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "shake"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4f34bed1-bd8a-4c74-ac81-98ced3cb1ee4/source.png?v=1796953960278", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/4f34bed1-bd8a-4c74-ac81-98ced3cb1ee4/spritesheet.png?v=1796953960278", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1290}}}

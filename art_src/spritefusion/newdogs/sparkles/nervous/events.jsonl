@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_8b8ca1d5-46f6-434d-b4ac-bf699b9a018a", "operation": "animate", "credits": {"reserved": 15, "remaining": 1020}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "04adc7c9-6f97-4408-b039-b7b28a0164ec", "type": "animation", "createdAt": "2026-12-11T02:10:01.529Z", "updatedAt": "2026-12-11T02:10:01.529Z", "prompt": "The dog gets scared: it crouches down low, tucks its tail between its legs, flattens its ears back, then trembles and looks around nervously while staying crouched. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04adc7c9-6f97-4408-b039-b7b28a0164ec/animation.webp?v=1796955001529", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "nervous"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04adc7c9-6f97-4408-b039-b7b28a0164ec/source.png?v=1796955001529", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04adc7c9-6f97-4408-b039-b7b28a0164ec/spritesheet.png?v=1796955001529", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1020}}}

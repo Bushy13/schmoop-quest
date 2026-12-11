@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog sits right down on its haunches, back legs folded under it and front legs straight, then happily wags its tail. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles_edit1/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "sitDown"
+ ]
+}

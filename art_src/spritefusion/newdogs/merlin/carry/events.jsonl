@@ -1,0 +1,20 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_084adf34-9129-4c95-a4d2-46af677dfe15", "operation": "animate", "credits": {"reserved": 15, "remaining": 1470}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "f1466c71-c56a-461b-a5a7-e3c9a1d6421c", "type": "animation", "createdAt": "2026-12-11T01:40:34.221Z", "updatedAt": "2026-12-11T01:40:34.221Z", "prompt": "The dog trots along proudly carrying the stick in its mouth, legs moving in a lively trotting cycle, tail wagging. The stick stays in its mouth. Side view facing right. Big, clear, lively movement.", "width": 85, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/f1466c71-c56a-461b-a5a7-e3c9a1d6421c/animation.webp?v=1796953234221", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "carry"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/f1466c71-c56a-461b-a5a7-e3c9a1d6421c/source.png?v=1796953234221", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/f1466c71-c56a-461b-a5a7-e3c9a1d6421c/spritesheet.png?v=1796953234221", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1470}}}

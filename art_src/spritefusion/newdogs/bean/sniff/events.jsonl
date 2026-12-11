@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_e6ed53d2-6e9e-45c2-acc6-f3621a8a5faa", "operation": "animate", "credits": {"reserved": 15, "remaining": 1380}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "2ee5143e-7171-4a70-a273-6d0c2630c51e", "type": "animation", "createdAt": "2026-12-11T01:46:53.763Z", "updatedAt": "2026-12-11T01:46:53.763Z", "prompt": "The dog lowers its head all the way down until its nose touches the ground, then sniffs along the ground with its nose down, head moving side to side, walking forward slowly. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2ee5143e-7171-4a70-a273-6d0c2630c51e/animation.webp?v=1796953613763", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "sniff"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2ee5143e-7171-4a70-a273-6d0c2630c51e/source.png?v=1796953613763", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2ee5143e-7171-4a70-a273-6d0c2630c51e/spritesheet.png?v=1796953613763", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1380}}}

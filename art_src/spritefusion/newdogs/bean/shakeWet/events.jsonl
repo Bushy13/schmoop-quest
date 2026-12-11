@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_e58c659b-5fe4-4a78-b866-34914efd39fb", "operation": "animate", "credits": {"reserved": 15, "remaining": 1230}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "355e64ed-c30c-4641-b3a9-04ba247e2a86", "type": "animation", "createdAt": "2026-12-11T01:55:49.774Z", "updatedAt": "2026-12-11T01:55:49.774Z", "prompt": "The soaking wet dog does a violent full-body wet-dog shake: its body twists hard left and right, its head and ears flap wildly, its fur flies out in all directions and lots of blue water droplets spray off it all around. Side view facing right. Big, clear, lively movement.", "width": 80, "height": 80, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/355e64ed-c30c-4641-b3a9-04ba247e2a86/animation.webp?v=1796954149774", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "shakewet"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/355e64ed-c30c-4641-b3a9-04ba247e2a86/source.png?v=1796954149774", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/355e64ed-c30c-4641-b3a9-04ba247e2a86/spritesheet.png?v=1796954149774", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1230}}}

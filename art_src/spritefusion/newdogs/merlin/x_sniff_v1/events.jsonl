@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_7cf58103-d91f-4413-a014-c29201e26b07", "operation": "animate", "credits": {"reserved": 15, "remaining": 1815}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "04a8f51b-72af-4479-b3f6-072ba7e9cff8", "type": "animation", "createdAt": "2026-12-11T01:15:16.570Z", "updatedAt": "2026-12-11T01:15:16.570Z", "prompt": "The dog walks slowly with its nose down to the ground, sniffing along, tail gently wagging. Side view facing right, the dog stays in place (a looping cycle), same size, same position, same art style.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04a8f51b-72af-4479-b3f6-072ba7e9cff8/animation.webp?v=1796951716570", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "sniff"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04a8f51b-72af-4479-b3f6-072ba7e9cff8/source.png?v=1796951716570", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/04a8f51b-72af-4479-b3f6-072ba7e9cff8/spritesheet.png?v=1796951716570", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1815}}}

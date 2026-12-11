@@ -1,0 +1,21 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_88eb4ba4-5130-437f-8a24-848dfd3ab213", "operation": "animate", "credits": {"reserved": 15, "remaining": 270}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "6ef43378-d355-4674-9f1e-65a07386eb33", "type": "animation", "createdAt": "2026-12-11T03:03:46.610Z", "updatedAt": "2026-12-11T03:03:46.610Z", "prompt": "The dog in its yellow raincoat walks toward the camera in a natural walk cycle. Front view, stays in place (looping), same size.", "width": 69, "height": 69, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/6ef43378-d355-4674-9f1e-65a07386eb33/animation.webp?v=1796958226610", "style": "animation", "tags": ["schmoop", "newdogs", "bean", "coat_walks"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/6ef43378-d355-4674-9f1e-65a07386eb33/source.png?v=1796958226610", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/6ef43378-d355-4674-9f1e-65a07386eb33/spritesheet.png?v=1796958226610", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 270}}}

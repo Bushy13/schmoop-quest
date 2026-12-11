@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog breaks into a flat-out gallop: a fast running cycle with the body stretching long and bunching up, front legs reaching far forward and back legs kicking far back, ears flying back. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "sprint"
+ ]
+}

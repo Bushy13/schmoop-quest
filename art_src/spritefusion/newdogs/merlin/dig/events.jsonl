@@ -1,0 +1,10 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_7838d04b-5050-4c9f-8286-507fab99a8f0", "operation": "animate", "credits": {"reserved": 15, "remaining": 1665}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "444212d1-0bd1-497c-b08b-8ab614cf8e67", "type": "animation", "createdAt": "2026-12-11T01:25:25.383Z", "updatedAt": "2026-12-11T01:25:25.383Z", "prompt": "The dog lowers its head and digs a hole in the ground, front paws scraping fast and flinging dirt behind it. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/444212d1-0bd1-497c-b08b-8ab614cf8e67/animation.webp?v=1796952325383", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "dig"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/444212d1-0bd1-497c-b08b-8ab614cf8e67/source.png?v=1796952325383", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/444212d1-0bd1-497c-b08b-8ab614cf8e67/spritesheet.png?v=1796952325383", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1665}}}

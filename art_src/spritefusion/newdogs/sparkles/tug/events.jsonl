@@ -1,0 +1,16 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_46a783f1-0e51-47f9-816e-33cd04dee15c", "operation": "animate", "credits": {"reserved": 15, "remaining": 960}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "3890a01a-01b0-47d7-877e-741729343dcd", "type": "animation", "createdAt": "2026-12-11T02:14:23.681Z", "updatedAt": "2026-12-11T02:14:23.681Z", "prompt": "A red rope toy appears in the dog's mouth and the dog plays tug of war: leaning back and pulling hard on the rope, shaking its head, braced on its legs. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3890a01a-01b0-47d7-877e-741729343dcd/animation.webp?v=1796955263681", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "tug"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3890a01a-01b0-47d7-877e-741729343dcd/source.png?v=1796955263681", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3890a01a-01b0-47d7-877e-741729343dcd/spritesheet.png?v=1796955263681", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 960}}}

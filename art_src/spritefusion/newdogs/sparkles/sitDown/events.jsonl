@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_ae604935-e727-4496-86c1-f8e94d9b4634", "operation": "animate", "credits": {"reserved": 15, "remaining": 990}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "29b448f9-6535-41f0-89e9-6371df16bf50", "type": "animation", "createdAt": "2026-12-11T02:12:10.430Z", "updatedAt": "2026-12-11T02:12:10.430Z", "prompt": "The dog sits right down on its haunches, back legs folded under it and front legs straight, then happily wags its tail. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/29b448f9-6535-41f0-89e9-6371df16bf50/animation.webp?v=1796955130430", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "sitdown"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/29b448f9-6535-41f0-89e9-6371df16bf50/source.png?v=1796955130430", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/29b448f9-6535-41f0-89e9-6371df16bf50/spritesheet.png?v=1796955130430", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 990}}}

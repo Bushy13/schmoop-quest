@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_89df6143-066f-458a-89ff-8a0a61c4d062", "operation": "animate", "credits": {"reserved": 15, "remaining": 1440}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "e4923d0f-7750-4d0a-9991-18d6381b935a", "type": "animation", "createdAt": "2026-12-11T01:42:39.103Z", "updatedAt": "2026-12-11T01:42:39.103Z", "prompt": "The dog sits happily, panting with its tongue out and mouth open, wagging its tail. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e4923d0f-7750-4d0a-9991-18d6381b935a/animation.webp?v=1796953359103", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "happy"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e4923d0f-7750-4d0a-9991-18d6381b935a/source.png?v=1796953359103", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e4923d0f-7750-4d0a-9991-18d6381b935a/spritesheet.png?v=1796953359103", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1440}}}

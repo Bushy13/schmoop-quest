@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog runs happily in a bouncy run cycle, legs moving fully, tail wagging, ears bouncing. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "run"
+ ]
+}

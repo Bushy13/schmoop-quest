@@ -151,11 +151,43 @@ function lizardFrame({ step = 0 }) {
   return s.toCanvas();
 }
 
+// ---- Lizard Boop: a lizard's head poking up out of a hole, looking at you (20x18, the hole's middle at
+// (10, 15)). pose: 'up', 'blink', 'look' (eyes to one side), 'booped' (eyes squeezed shut, blushing),
+// 'tongue' (a flick of a pink tongue). The blue-tongue (bitey: hard only) is banded grey-brown and
+// opens wide to show its big blue tongue; the night gecko is pale. ----
+const BLUETONGUE = ramp('#2a2018', '#4a3a2a', '#6a5440', '#8a7056', '#a88c6e', '#c8ae8e');
+const GECKO = ramp('#4a3a34', '#8a6e62', '#b4968a', '#d4b8aa', '#e8d2c6', '#f8eae2');
+function lizardPop(pose, kind = 'lizard') {
+  const s = new PixelSprite(20, 18), L = kind === 'bitey' ? BLUETONGUE : kind === 'gecko' ? GECKO : LIZARD;
+  s.part(Shape.union(Shape.ellipse(10, 15, 5.5, 3.5), Shape.rect(4.5, 10, 11, 5)), L);       // neck coming up out of the hole
+  s.part(Shape.ellipse(10, 8, 6.5, 5.5), L);                                                 // the head, face on
+  s.part(Shape.ellipse(10, 11.5, 4.2, 2.4), L, { merge: false, crease: false });              // snout
+  if (kind === 'bitey') for (const y of [5, 13]) s.tint(Shape.rect(3, y, 14, 1.4), [L.b, L.l, L.s], L.d); // bands
+  if (kind === 'lizard') s.dots([[7, 4], [10, 3], [13, 4], [8, 14], [12, 14]], L.h);
+  const eye = (x, y) => {
+    if (pose === 'booped') { s.line(x - 1, y, x + 1, y - 1, '#101010'); s.line(x - 1, y, x + 1, y + 1, '#101010'); return; } // >  <
+    if (pose === 'blink') { s.line(x - 1, y, x + 1, y, '#101010'); return; }
+    s.rect(x - 1, y - 1, 3, 3, kind === 'gecko' ? '#3a2a20' : '#101010');
+    const lx = pose === 'look' ? 1 : 0;
+    s.set(x - 1 + lx, y - 1, '#ffffff');
+  };
+  eye(6, 8); eye(14, 8);
+  if (pose === 'booped') { s.dots([[4, 10], [5, 10], [15, 10], [16, 10]], '#f07890'); }
+  s.dots([[9, 11], [11, 11]], L.o);                                                           // nostrils
+  if (pose === 'tongue') { s.line(10, 13, 10, 16, '#f05a78'); s.dots([[9, 17], [11, 17]], '#f05a78'); }
+  if (kind === 'bitey' && pose === 'up') { // mouth wide open: the big blue tongue
+    s.part(Shape.ellipse(10, 13.5, 3.6, 2.4), ramp('#0a1440', '#1a2a80', '#2a48c0', '#3a66e8', '#6a92ff', '#a8c4ff'), { merge: false });
+    s.dots([[7, 12], [13, 12]], '#f0e8d8');
+  }
+  return s.toCanvas();
+}
+
 function buildCritterSprites() {
   const lizard = [lizardFrame({ step: 0 }), lizardFrame({ step: 1 })];
   return {
     frog: { idle: frogFrame({}), puff: frogFrame({ puff: 1 }), hop: frogFrame({ hop: true }) },
     lizard: { right: lizard, left: lizard.map(flipCanvas) },
+    lizardPop: Object.fromEntries(['lizard', 'bitey', 'gecko'].map(k => [k, Object.fromEntries(['up', 'blink', 'look', 'booped', 'tongue'].map(p => [p, lizardPop(p, k)]))])),
   };
 }
 

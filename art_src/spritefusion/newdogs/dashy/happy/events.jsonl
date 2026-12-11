@@ -1,0 +1,8 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_596acf5e-b90e-4f16-9442-092cbb7b930d", "operation": "animate", "credits": {"reserved": 15, "remaining": 405}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "3e5f701c-b9e4-4e21-9cce-91f60a06dbf7", "type": "animation", "createdAt": "2026-12-11T02:52:22.014Z", "updatedAt": "2026-12-11T02:52:22.014Z", "prompt": "The dog sits happily, panting with its tongue out and mouth open, wagging its tail. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3e5f701c-b9e4-4e21-9cce-91f60a06dbf7/animation.webp?v=1796957542014", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "happy"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3e5f701c-b9e4-4e21-9cce-91f60a06dbf7/source.png?v=1796957542014", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/3e5f701c-b9e4-4e21-9cce-91f60a06dbf7/spritesheet.png?v=1796957542014", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 405}}}

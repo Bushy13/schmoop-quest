@@ -1,0 +1,17 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_4546fc89-c5cb-499f-b0fb-ac88ea3ce960", "operation": "animate", "credits": {"reserved": 15, "remaining": 810}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "fb7cc815-5652-43fd-a639-b5d656ed39b6", "type": "animation", "createdAt": "2026-12-11T02:25:46.361Z", "updatedAt": "2026-12-11T02:25:46.361Z", "prompt": "The dog walks toward the camera in a natural walk cycle, legs stepping, head bobbing gently. Front view, stays in place (looping), same size.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/fb7cc815-5652-43fd-a639-b5d656ed39b6/animation.webp?v=1796955946361", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "walks"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/fb7cc815-5652-43fd-a639-b5d656ed39b6/source.png?v=1796955946361", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/fb7cc815-5652-43fd-a639-b5d656ed39b6/spritesheet.png?v=1796955946361", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 810}}}

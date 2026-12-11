@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_c75ae200-a3e8-4d8c-8cc7-bbd4063729be", "operation": "animate", "credits": {"reserved": 15, "remaining": 1695}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "48f6ed60-0f90-493b-aba5-8c3c00e6c82e", "type": "animation", "createdAt": "2026-12-11T01:23:44.452Z", "updatedAt": "2026-12-11T01:23:44.452Z", "prompt": "A red rope toy appears in the dog's mouth and the dog plays tug of war: leaning back and pulling hard on the rope, shaking its head, braced on its legs. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/48f6ed60-0f90-493b-aba5-8c3c00e6c82e/animation.webp?v=1796952224452", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "tug"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/48f6ed60-0f90-493b-aba5-8c3c00e6c82e/source.png?v=1796952224452", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/48f6ed60-0f90-493b-aba5-8c3c00e6c82e/spritesheet.png?v=1796952224452", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1695}}}

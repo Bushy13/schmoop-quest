@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_6ef80d17-683a-40d2-9dfc-306ada407bc9", "operation": "animate", "credits": {"reserved": 15, "remaining": 1710}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "ebe8f0c6-5604-4b88-a7c5-51afb1953a77", "type": "animation", "createdAt": "2026-12-11T01:22:52.011Z", "updatedAt": "2026-12-11T01:22:52.011Z", "prompt": "The dog lowers its whole body until its belly is close to the ground and creeps forward slowly with bent legs, sneaking and stalking carefully. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ebe8f0c6-5604-4b88-a7c5-51afb1953a77/animation.webp?v=1796952172011", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "slow"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ebe8f0c6-5604-4b88-a7c5-51afb1953a77/source.png?v=1796952172011", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ebe8f0c6-5604-4b88-a7c5-51afb1953a77/spritesheet.png?v=1796952172011", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1710}}}

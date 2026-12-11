@@ -1,0 +1,9 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_c525e482-0669-481c-9f9e-427b8fbf02ad", "operation": "animate", "credits": {"reserved": 15, "remaining": 1725}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "cd457465-7059-460e-8ad3-3fcd4d5de9c4", "type": "animation", "createdAt": "2026-12-11T01:22:09.454Z", "updatedAt": "2026-12-11T01:22:09.454Z", "prompt": "The dog sits right down on its haunches, back legs folded under it and front legs straight, then happily wags its tail. Side view facing right. Big, clear, lively movement.", "width": 96, "height": 96, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/cd457465-7059-460e-8ad3-3fcd4d5de9c4/animation.webp?v=1796952129454", "style": "animation", "tags": ["schmoop", "newdogs", "merlin", "sitdown"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/cd457465-7059-460e-8ad3-3fcd4d5de9c4/source.png?v=1796952129454", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/cd457465-7059-460e-8ad3-3fcd4d5de9c4/spritesheet.png?v=1796952129454", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 1725}}}

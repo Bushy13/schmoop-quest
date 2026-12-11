@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles_edit1/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "carryPose"
+ ],
+ "prompt": "The same dog, same art style, outline, colours and size, side view facing right, standing, now holding a brown wooden stick crosswise in its mouth, the stick sticking out on both sides of its jaws."
+}

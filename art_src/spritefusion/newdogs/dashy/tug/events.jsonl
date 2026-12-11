@@ -1,0 +1,12 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_e86dc893-cf74-412f-9518-fc67c02b0103", "operation": "animate", "credits": {"reserved": 15, "remaining": 615}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "e8fa689e-5678-43a6-8741-7188e63c53ee", "type": "animation", "createdAt": "2026-12-11T02:38:23.307Z", "updatedAt": "2026-12-11T02:38:23.307Z", "prompt": "A red rope toy appears in the dog's mouth and the dog plays tug of war: leaning back and pulling hard on the rope, shaking its head, braced on its legs. Side view facing right. Big, clear, lively movement.", "width": 64, "height": 64, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e8fa689e-5678-43a6-8741-7188e63c53ee/animation.webp?v=1796956703307", "style": "animation", "tags": ["schmoop", "newdogs", "dashy", "tug"], "contentType": "image/webp", "frameCount": 16, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e8fa689e-5678-43a6-8741-7188e63c53ee/source.png?v=1796956703307", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/e8fa689e-5678-43a6-8741-7188e63c53ee/spritesheet.png?v=1796956703307", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 615}}}
