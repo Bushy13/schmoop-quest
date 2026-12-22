@@ -5496,7 +5496,8 @@
   };
   const selectArrowRects = () => [{ x: VIEW_W / 2 - 400, y: 130, w: 24, h: 60, step: -1 }, { x: VIEW_W / 2 + 376, y: 130, w: 24, h: 60, step: 1 }];
   const selectRowRects = () => [292, 334].map(y => ({ x: VIEW_W / 2 - 280, y: y - 8, w: 560, h: 30 }));
-  const selectStartRect = { x: VIEW_W / 2 - 80, y: 372, w: 160, h: 28 };
+  // (centred on the screen as it is now: a phone's view widens when it's turned sideways after loading)
+  const selectStartRect = { get x() { return VIEW_W / 2 - 80; }, y: 372, w: 160, h: 28 };
   function updateSelect() {
     if (hit('Escape')) { setState('title'); return; }
     if (hit(...UP)) { select.row = (select.row + 2) % 3; Sfx.menu(); }
