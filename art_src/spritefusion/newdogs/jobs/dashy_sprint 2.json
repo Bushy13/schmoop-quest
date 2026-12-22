@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog runs flat out as fast as she can, low and determined, ears back, her short legs a blur of tiny, very rapid steps, a fast scurrying dash. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_dashy/out_07.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy",
+  "sprint"
+ ]
+}

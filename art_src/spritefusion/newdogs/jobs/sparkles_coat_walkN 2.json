@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog in its yellow raincoat walks away from the camera in a natural walk cycle. Back view, stays in place (looping), same size.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles/coatDirs/out_06.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "coat_walkN"
+ ]
+}

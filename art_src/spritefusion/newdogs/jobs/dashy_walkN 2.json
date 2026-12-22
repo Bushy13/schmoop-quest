@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog walks away from the camera in a natural walk cycle, legs stepping, tail swaying. Her steps are very small and very quick: short little legs pattering rapidly in tiny steps, a quick scurrying gait. Back view, stays in place (looping), same size.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/dashy/dirs/out_06.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy",
+  "walkN"
+ ]
+}

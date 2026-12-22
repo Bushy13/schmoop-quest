@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog walks toward the camera in a natural walk cycle, legs stepping, head bobbing gently. Front view, stays in place (looping), same size.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/bean/dirs/out_01.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "walkS"
+ ]
+}

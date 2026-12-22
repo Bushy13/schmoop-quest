@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog runs happily in a bouncy run cycle, legs moving fully, tail wagging, ears bouncing. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles/coatE/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "coat_run"
+ ]
+}

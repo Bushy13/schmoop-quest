@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_bean/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "coatE"
+ ],
+ "prompt": "Keep this exact dog, same pose, size, side view facing right, outline and art style. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing."
+}

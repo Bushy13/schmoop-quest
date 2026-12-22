@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog trots along proudly carrying the stick in its mouth, legs moving in a lively trotting cycle, tail wagging. The stick stays in its mouth. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/sparkles/carryPose/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "sparkles",
+  "carry"
+ ]
+}

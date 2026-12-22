@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog barks loudly again and again: mouth opening wide and closing, head jerking up with each bark, front feet bracing. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_dashy/out_07.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "dashy",
+  "woof"
+ ]
+}

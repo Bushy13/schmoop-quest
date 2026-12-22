@@ -42,7 +42,12 @@ STEPS = {'dashy': ' Her steps are very small and very quick: short little legs p
 COAT = (' The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, '
         'with the hood down, its legs, head and tail showing.')
 
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))  # the project folder
 def job(name, body):
+    # input files are written relative to the project folder (run the jobs from there), so no
+    # job file carries this Mac's folder names
+    for i in body.get('inputs', []):
+        if os.path.isabs(i.get('file', '')): i['file'] = os.path.relpath(i['file'], ROOT)
     path = os.path.join(HERE, 'jobs', name + '.json')
     json.dump(body, open(path, 'w'), indent=1)
     print(name)

@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "A red rope toy appears in the dog's mouth and the dog shakes it violently, whipping its head from side to side. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 16,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_bean/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "shake"
+ ]
+}

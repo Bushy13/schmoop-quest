@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog lowers its head all the way down until its nose touches the ground, then sniffs along the ground with its nose down, head moving side to side, walking forward slowly. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_bean/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "sniff"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "operation": "animate",
+ "prompt": "The dog lies down and rolls right over onto its back, belly up with all four legs in the air, wriggling happily. Side view facing right. Big, clear, lively movement.",
+ "output_frames": 8,
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_bean/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "roll"
+ ]
+}
