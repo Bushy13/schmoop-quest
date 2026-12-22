@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/bean/coatE/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "bean",
+  "coat_carryPose"
+ ],
+ "prompt": "The same dog, same art style, outline, colours and size, side view facing right, wearing its bright yellow hooded raincoat (hood down), standing, now holding a brown wooden stick crosswise in its mouth, the stick sticking out on both sides of its jaws."
+}

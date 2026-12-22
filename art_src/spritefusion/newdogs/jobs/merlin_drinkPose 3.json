@@ -1,0 +1,15 @@
+{
+ "operation": "edit",
+ "inputs": [
+  {
+   "file": "/Users/christopherbush/Documents/02. Work/01. Projects/Claude - Game/art_src/spritefusion/newdogs/preview_merlin/out_00.png"
+  }
+ ],
+ "tags": [
+  "schmoop",
+  "newdogs",
+  "merlin",
+  "drinkPose"
+ ],
+ "prompt": "The same dog, same art style, outline, colours and size, side view facing right, standing with its head lowered all the way down so its mouth is at the ground, drinking, tongue out."
+}

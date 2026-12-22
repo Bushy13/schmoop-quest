@@ -114,7 +114,7 @@ function buildDogSprites(d, coat = false) {
 // used where a sheet has none. howl (nose to the moon) is always made here.
 // Each derived cell is drawn once the sheet has loaded, after the frames it's made from.
 const DOG_TOP = 24; // roughly where the top of the dog's back/ears sits in a cell
-function deriveMoves(out, jobs, cell) {
+function deriveMoves(out, jobs, cell, lazy) {
   const DOG_W = cell.w, DOG_H = cell.h, DOG_FOOT_Y = cell.h - 4, DOG_TOP = cell.h - 42;
   const R = out.right, make = draw => {
     const c = blankCell(DOG_W, DOG_H);
@@ -132,44 +132,64 @@ function deriveMoves(out, jobs, cell) {
     }
   };
   const rotate = (g, src, px, py, a, dy = 0) => { g.translate(px, py + dy); g.rotate(a); g.drawImage(src, -px, -py); g.setTransform(1, 0, 0, 1, 0, 0); };
-  const idle = R.idle[0];
-  // Roll: lie down, flop over belly-up and wriggle with the legs kicking, then roll back up
+  // (each move is only drawn the first time it's asked for)
   const legs = ph => sy => (sy > 46 ? Math.sin(ph + sy * 0.9) * 2.5 : Math.sin(ph) * 0.8);
-  const roll = [1, 0.7, 0.35, -0.3, -0.62, ...[0, 1, 2, 3, 4, 5].map(k => ['wiggle', k]), -0.3, 0.35, 0.75].map(v =>
-    make(g => Array.isArray(v) ? squash(g, idle, -0.72, legs(v[1] * 1.9)) : squash(g, idle, v)));
-  // Stand: rear up on the back legs, nose in the air
-  const stand = [-0.3, -0.62, -0.78, -0.78].map((a, k) => make(g => rotate(g, idle, 22, DOG_FOOT_Y, a, k === 3 ? -1 : 0)));
-  // Wet-dog shake: a wave runs down the body, fast
-  const shakeWet = [0, 1, 2, 3, 4, 5].map(k => make(g => squash(g, idle, 1, sy => Math.sin(k * 2.1 + sy * 0.28) * (sy > 50 ? 1 : 3))));
-  const woof = [make(g => g.drawImage(idle, 0, 0)), make(g => rotate(g, idle, 24, DOG_FOOT_Y, -0.09, -1))];
-  const howl = [make(g => rotate(g, idle, 22, DOG_FOOT_Y, -0.26))];
+  const MOVES = {
+    // Roll: lie down, flop over belly-up and wriggle with the legs kicking, then roll back up
+    roll: idle => [1, 0.7, 0.35, -0.3, -0.62, ...[0, 1, 2, 3, 4, 5].map(k => ['wiggle', k]), -0.3, 0.35, 0.75].map(v =>
+      make(g => Array.isArray(v) ? squash(g, idle, -0.72, legs(v[1] * 1.9)) : squash(g, idle, v))),
+    // Stand: rear up on the back legs, nose in the air
+    stand: idle => [-0.3, -0.62, -0.78, -0.78].map((a, k) => make(g => rotate(g, idle, 22, DOG_FOOT_Y, a, k === 3 ? -1 : 0))),
+    // Wet-dog shake: a wave runs down the body, fast
+    shakeWet: idle => [0, 1, 2, 3, 4, 5].map(k => make(g => squash(g, idle, 1, sy => Math.sin(k * 2.1 + sy * 0.28) * (sy > 50 ? 1 : 3)))),
+    woof: idle => [make(g => g.drawImage(idle, 0, 0)), make(g => rotate(g, idle, 24, DOG_FOOT_Y, -0.09, -1))],
+    howl: idle => [make(g => rotate(g, idle, 22, DOG_FOOT_Y, -0.26))],
+  };
   const flip = frames => frames.map(f => make(g => { g.translate(DOG_W, 0); g.scale(-1, 1); g.drawImage(f, 0, 0); }));
   // Only where the sheet has no real Sprite Fusion version of the move (today, just the howl)
-  for (const [name, frames] of Object.entries({ roll, stand, shakeWet, woof, howl })) if (!R[name]) { R[name] = frames; out.left[name] = flip(frames); }
-  if (!R.drink) { R.drink = R.sniff; out.left.drink = out.left.sniff; }
+  for (const [name, build] of Object.entries(MOVES)) if (!(name in R)) {
+    lazy(R, name, () => build(R.idle[0]));
+    lazy(out.left, name, () => flip(R[name]));
+  }
+  if (!('drink' in R)) { lazy(R, 'drink', () => R.sniff); lazy(out.left, 'drink', () => out.left.sniff); }
 }
 
 // Any dog with a sheet in dogsheets.js: Harley, Bobbin, and the dogs at the dog park
 const PARK_DOGS = ['rusty', 'blue', 'fawn', 'choc'];
 function buildSheetSprites(id, coat = false) {
   const img = new Image(), cell = dogCell(id), W = cell.w, H = cell.h;
-  const out = { right: {}, left: {}, down: {}, up: {} }, jobs = [];
+  const out = { right: {}, left: {}, down: {}, up: {} };
   const rowsOf = (DOG_SHEET.dogRows && DOG_SHEET.dogRows[id]) || DOG_SHEET.rows;
   if (coat && !DOG_SHEET_DATA[id].coat) return buildSheetSprites(id); // no raincoat (Merlin, Dashy): the plain dog
+  // Each strip's canvases are only cut out of the sheet the first time the game asks for them (7 dogs,
+  // plain and raincoat, every move both ways round is thousands of canvases: building them all up
+  // front ran busy browsers out of memory). Anything asked for before the sheet has decoded is filled
+  // in once it has.
+  let loaded = false;
+  const jobs = { push: job => (loaded ? job() : pending.push(job)) }, pending = [];
+  const lazy = (obj, key, build) => {
+    Object.defineProperty(obj, key, { configurable: true, enumerable: true, get() {
+      const v = build(); Object.defineProperty(obj, key, { value: v, writable: true, configurable: true, enumerable: true }); return v;
+    }, set(v) { Object.defineProperty(obj, key, { value: v, writable: true, configurable: true, enumerable: true }); } });
+  };
   rowsOf[coat ? 'coat' : 'plain'].forEach((row, r) => {
-    const frames = [], flipped = [];
-    for (let i = 0; i < row.frames; i++) {
-      const c = blankCell(W, H), f = blankCell(W, H);
-      frames.push(c); flipped.push(f);
-      jobs.push(() => {
-        c.getContext('2d').drawImage(img, i * W, r * H, W, H, 0, 0, W, H);
-        const g = f.getContext('2d');
-        g.translate(W, 0); g.scale(-1, 1); g.drawImage(c, 0, 0);
-      });
-    }
-    if (row.anim === 'bandaged') out.bandaged = frames;
-    else if (row.view === 'side') { out.right[row.anim] = frames; out.left[row.anim] = flipped; }
-    else out[row.view][row.anim] = frames;
+    const strip = () => {
+      const frames = [];
+      for (let i = 0; i < row.frames; i++) {
+        const c = blankCell(W, H); frames.push(c);
+        jobs.push(() => c.getContext('2d').drawImage(img, i * W, r * H, W, H, 0, 0, W, H));
+      }
+      return frames;
+    };
+    if (row.anim === 'bandaged') lazy(out, 'bandaged', strip);
+    else if (row.view === 'side') {
+      lazy(out.right, row.anim, strip);
+      lazy(out.left, row.anim, () => out.right[row.anim].map(c => {
+        const f = blankCell(W, H);
+        jobs.push(() => { const g = f.getContext('2d'); g.translate(W, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); });
+        return f;
+      }));
+    } else lazy(out[row.view], row.anim, strip);
   });
   if (!coat) { // the face (for the tug meter), for every dog with a sheet
     const face = DOG_FACE[id] = blankCell(32, 28);
@@ -180,17 +200,17 @@ function buildSheetSprites(id, coat = false) {
       face.getContext('2d').drawImage(f, W / 2 - 16 * s, Math.max(0, top - 2 * s), 32 * s, 28 * s, 0, 0, 32, 28);
     });
   }
-  if (!PARK_DOGS.includes(id)) deriveMoves(out, jobs, cell);
-  img.onload = () => jobs.forEach(job => job());
+  if (!PARK_DOGS.includes(id)) deriveMoves(out, jobs, cell, lazy);
+  img.onload = () => { loaded = true; pending.splice(0).forEach(job => job()); };
   img.src = DOG_SHEET_DATA[id][coat ? 'coat' : 'plain'];
   // The names the game asks for
   for (const v of ['right', 'left']) {
     const s = out[v];
-    s.bark = s.sprint;                    // chasing something, barking
-    s.barkStand = [s.run[3], s.run[4]];   // squaring up to the snake / tugging
-    s.play = s.happy;
+    lazy(s, 'bark', () => s.sprint);                       // chasing something, barking
+    lazy(s, 'barkStand', () => [s.run[3], s.run[4]]);      // squaring up to the snake / tugging
+    lazy(s, 'play', () => s.happy);
   }
-  for (const v of ['down', 'up']) { const s = out[v]; s.bark = s.run; s.barkStand = s.idle; }
-  out.up.sit = out.up.idle;               // watching the TV
+  for (const v of ['down', 'up']) { const s = out[v]; lazy(s, 'bark', () => s.run); lazy(s, 'barkStand', () => s.idle); }
+  lazy(out.up, 'sit', () => out.up.idle); // watching the TV
   return out;
 }
