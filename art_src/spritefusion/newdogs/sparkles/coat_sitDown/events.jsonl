@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_d82a0c7f-edc8-4325-a0b7-88b9bac6b2ad", "operation": "animate", "credits": {"reserved": 15, "remaining": 300}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "2dd5e9c2-c64f-469b-b9bc-923b999cd2b7", "type": "animation", "createdAt": "2026-12-12T00:19:18.498Z", "updatedAt": "2026-12-12T00:19:18.498Z", "prompt": "The dog sits right down on its haunches, back legs folded under it and front legs straight, then happily wags its tail. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2dd5e9c2-c64f-469b-b9bc-923b999cd2b7/animation.webp?v=1797034758498", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_sitdown"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2dd5e9c2-c64f-469b-b9bc-923b999cd2b7/source.png?v=1797034758498", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/2dd5e9c2-c64f-469b-b9bc-923b999cd2b7/spritesheet.png?v=1797034758498", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 300}}}

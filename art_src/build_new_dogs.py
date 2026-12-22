@@ -38,6 +38,55 @@ TRIM = {
     'dashy': {'sniff': 3, 'nervous': 2, 'tug': 2, 'shake': 2, 'dig': (2, 7), 'roll': 3, 'stand': 2},
 }
 FRAMES = {'squat': 16, 'tug': 16, 'shake': 16}
+# Round 4 strips (folders ending in 2, and the raincoat on every move): the ones the user approved
+# take over from the originals. PREFER maps a move's folder to the folder to use instead.
+# (2026-12-13: the user found the round 4 sprints looked like trotting and the sneaks weren't low,
+# so the original strips are back: nothing is preferred.)
+PREFER = {}
+# Trims for particular strip folders (first frame kept, end frame not), used ahead of TRIM
+TRIM_DIR = {'bean': {'coat_sprint': (2, 7)}}  # (frame 2's legs-out stretch makes the gallop read)
+# A move built from hand-picked frames, mixed from the old strip and the round 4 one: (folder, frame).
+# Bean's old sprint has three stretched frames and no gathered one, so it read as one held pose: the
+# round 4 strip's fully gathered frame goes in where the legs come back under.
+SEQ = {'bean': {'sprint': [('sprint', 3), ('sprint', 4), ('sprint', 5), ('sprint', 6), ('sprint2', 4)]}}
+
+def mixed(src, picks):
+    """Frames from several strips, the borrowed ones moved so they stand on the same ground and sit
+    in the same place as the frames from the first strip."""
+    strips = {f: strip_frames(src, f, 8) for f, _ in picks}
+    base = picks[0][0]
+    ground = bbox(strips[base][0])[3]
+    own = [bbox(strips[base][i]) for f, i in picks if f == base]
+    cx = sum((b[0] + b[2]) / 2 for b in own) / len(own)
+    out = []
+    for f, i in picks:
+        fr = strips[f][i]
+        if f != base:
+            b = bbox(fr)
+            dx, dy = round(cx - (b[0] + b[2]) / 2), ground - bbox(strips[f][0])[3]
+            H, W = len(fr), len(fr[0])
+            fr = [[fr[y - dy][x - dx] if 0 <= y - dy < H and 0 <= x - dx < W else (0, 0, 0, 0) for x in range(W)] for y in range(H)]
+        out.append(fr)
+    return out, ground
+# The strips TRIM was written for (a new strip in another folder isn't trimmed unless TRIM_DIR says so)
+OLD_STRIPS = {'run', 'sprint', 'sniff', 'nervous', 'squat', 'sitDown', 'happy', 'slow', 'tug', 'shake', 'dig', 'carry',
+              'roll', 'stand', 'shakeWet', 'woof', 'drink', 'coat_run', 'coat_sprint', 'coat_squat'}
+
+def drop_repeats(frames, limit=0.02):
+    """Takes out a frame that's all but the same as the one before it (it makes the animation stutter)."""
+    def diff(a, b):
+        n = d = 0
+        for ra, rb in zip(a, b):
+            for pa, pb in zip(ra, rb):
+                if pa[3] or pb[3]:
+                    n += 1
+                    if pa[3] != pb[3] or sum(abs(pa[k] - pb[k]) for k in range(3)) > 30: d += 1
+        return d / n if n else 0
+    out = [frames[0]]
+    for f in frames[1:]:
+        if diff(out[-1], f) >= limit: out.append(f)
+    if len(out) > 2 and diff(out[-1], out[0]) < limit: out.pop()
+    return out if len(out) >= 2 else frames
 # Bean's shake never had the rope in it (twice), so his tug strip (rope in his jaws, head going) stands in
 USE_INSTEAD = {'bean': {'shake': 'tug'}}
 
@@ -227,14 +276,25 @@ def rows_for(dog, coat=False):
     trim = TRIM.get(src, {})
     def side(name):
         name = USE_INSTEAD.get(src, {}).get(name, name)
+        if not coat and name in SEQ.get(src, {}):
+            fr, g = mixed(src, SEQ[src][name])
+            out = [clean_specks(f, 25) for f in fr]
+            GROUND[id(out[0])] = g
+            return out
         cf = 'coat_' + name
-        if coat and os.path.isdir(os.path.join(ND, src, cf)):
-            fr = strip_frames(src, cf)
-        else:
-            fr = strip_frames(src, name)
-        t = trim.get(name, 0)
+        prefer = PREFER.get(src, {})
+        folder = name
+        if coat and os.path.isdir(os.path.join(ND, src, prefer.get(cf, cf))):
+            folder = prefer.get(cf, cf)
+        elif not coat or not os.path.isdir(os.path.join(ND, src, cf)):
+            folder = prefer.get(name, name)
+        fr = strip_frames(src, folder, FRAMES.get(name.replace('coat_', ''), 8))
+        # trims: by strip folder; the original strips (and the first raincoat ones) share the move's trim
+        own = TRIM_DIR.get(src, {})
+        t = own[folder] if folder in own else trim.get(name, 0) if folder in (name, cf) and folder in OLD_STRIPS else 0
         a, b = t if isinstance(t, tuple) else (t, len(fr))
         out = [clean_specks(f, 25, only_biggest=name == 'carry') for f in fr[a:b]]
+        out = drop_repeats(out)
         GROUND[id(out[0])] = bbox(fr[0])[3]
         return out
     S = {}

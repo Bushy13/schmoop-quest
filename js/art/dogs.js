@@ -55,7 +55,7 @@ const DOGS = {
 function newDog(name, desc, pronoun, trait, traitName, traitColour, traitLines, extra = {}) {
   return Object.assign({ name, desc, pronoun, trait, traitName, traitColour, traitLines, tongue: null }, extra);
 }
-const DOG_ORDER = ['harley', 'bobbin', 'merlin', 'bean', 'whiskey', 'sparkles', 'dashy'].filter(id => DOG_SHEET_DATA[id]);
+const DOG_ORDER = ['harley', 'merlin', 'bean', 'whiskey', 'sparkles', 'bobbin', 'dashy'].filter(id => DOG_SHEET_DATA[id]);
 
 // Every frame is a 64x66 cell with the feet at (32, 62)
 const DOG_W = DOG_SHEET.cellW, DOG_H = DOG_SHEET.cellH, DOG_FOOT_X = DOG_SHEET.footX, DOG_FOOT_Y = DOG_SHEET.footY;

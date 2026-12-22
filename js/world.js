@@ -887,7 +887,7 @@ function finishWorld(grid, props, opts) {
 // path above the bed and the bottom row from the path below. Paths are 2+ tiles wide all round (Merlin
 // fits). The veggie garden has crops in the beds and the house along the top; the pool yard has
 // flowerbeds and the pool. It all fits on one screen, so you can see every hole.
-const BOOP_HOLE_COLS = [1, 3, 6, 8];
+const BOOP_HOLE_COLS = [1, 3]; // (in each 5-wide bed, top row and bottom row: 4 holes a bed)
 // Nothing to find, chase or dodge: every list the game looks through, empty
 const emptyBits = () => ({
   treats: [], digs: [], stashes: [], goal: 0, produce: 0, smells: [], items: [], ducks: [], cats: [], critters: [], pickups: [], hoverers: [],
@@ -901,17 +901,20 @@ function generateBoopYard(opts) {
   else { fillRect(grid, 1, 1, W - 2, 2, T.HOUSE); fillRect(grid, 8, 3, 16, 3, T.PATIO); }
   fillRect(grid, 4, 4, 20, 12, T.PATH);
   for (const x of [4, 5, 19, 20]) for (let y = 4; y <= 12; y++) set(x, y, T.GRASS);
-  for (let x = 4; x <= 20; x++) if (x % 2 === 0) set(x, 8, T.STONE); // stepping stones between the beds
+  // Four small beds in a 2 x 2 grid, with a cross of stepping stones through the middle
+  for (let x = 4; x <= 20; x++) if (x % 2 === 0) set(x, 8, T.STONE);
+  for (let y = 4; y <= 12; y++) if (y % 2 === 0) set(12, y, T.STONE);
   const bedTile = pool ? T.FLOWERBED : T.BED, holes = [], plants = [];
   const crops = shuffle(CROPS.slice());
-  [5, 9].forEach((by, b) => {
-    for (let y = by; y < by + 2; y++) for (let x = 7; x < 17; x++) {
+  let b = 0;
+  for (const by of [5, 9]) for (const bx of [6, 14]) {
+    for (let y = by; y < by + 2; y++) for (let x = bx; x < bx + 5; x++) {
       set(x, y, bedTile);
-      const hole = BOOP_HOLE_COLS.includes(x - 7);
-      if (hole) holes.push({ x: x * TILE + 16, y: y * TILE + 16, tx: x, ty: y, bed: b, side: y === by ? 'top' : 'bottom' });
-      else if (!pool) plants.push({ x: x * TILE + 16, y: y * TILE + 16, crop: crops[(b * 2 + (x > 11 ? 1 : 0)) % crops.length], ripe: false });
+      if (BOOP_HOLE_COLS.includes(x - bx)) holes.push({ x: x * TILE + 16, y: y * TILE + 16, tx: x, ty: y, bed: b, side: y === by ? 'top' : 'bottom' });
+      else if (!pool) plants.push({ x: x * TILE + 16, y: y * TILE + 16, crop: crops[b % crops.length], ripe: false });
     }
-  });
+    b++;
+  }
   // The lawn round the edges: trees in the corners, bushes and flowers by the fence
   grid.treeSize = {};
   for (const [x, y] of [[1, 4], [23, 4], [1, 12], [23, 12]]) { set(x, y, T.TREE); grid.treeSize[y * W + x] = 'm'; }

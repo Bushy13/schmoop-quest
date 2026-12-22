@@ -1,0 +1,17 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_b3c2daff-7aa4-41ff-8175-a7249b11e45f", "operation": "animate", "credits": {"reserved": 15, "remaining": 255}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "53a6a502-baaa-4ce2-a639-3f8212c422eb", "type": "animation", "createdAt": "2026-12-12T00:22:24.585Z", "updatedAt": "2026-12-12T00:22:24.585Z", "prompt": "The dog lowers its head and digs a hole in the ground, front paws scraping fast and flinging dirt behind it. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/53a6a502-baaa-4ce2-a639-3f8212c422eb/animation.webp?v=1797034944585", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_dig"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/53a6a502-baaa-4ce2-a639-3f8212c422eb/source.png?v=1797034944585", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/53a6a502-baaa-4ce2-a639-3f8212c422eb/spritesheet.png?v=1797034944585", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 255}}}

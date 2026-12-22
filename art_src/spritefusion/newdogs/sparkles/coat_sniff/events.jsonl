@@ -1,0 +1,11 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_f75beaab-faff-41d7-9c6d-795e5040dc77", "operation": "animate", "credits": {"reserved": 15, "remaining": 315}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "ec00bc77-1fe6-4c21-91ca-ce70b4ae9786", "type": "animation", "createdAt": "2026-12-12T00:18:30.420Z", "updatedAt": "2026-12-12T00:18:30.420Z", "prompt": "The dog lowers its head all the way down until its nose touches the ground, then sniffs along the ground with its nose down, head moving side to side, walking forward slowly. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ec00bc77-1fe6-4c21-91ca-ce70b4ae9786/animation.webp?v=1797034710420", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_sniff"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ec00bc77-1fe6-4c21-91ca-ce70b4ae9786/source.png?v=1797034710420", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/ec00bc77-1fe6-4c21-91ca-ce70b4ae9786/spritesheet.png?v=1797034710420", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 315}}}

@@ -1,0 +1,13 @@
+{"event": "started", "data": {"type": "started", "request_id": "req_798f70b3-552c-439c-80f1-db037261b9b9", "operation": "animate", "credits": {"reserved": 15, "remaining": 270}}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "progress", "data": {"type": "progress", "message": "Generating sprites"}}
+{"event": "output", "data": {"type": "output", "index": 0, "asset": {"id": "c1c142e0-6f2d-4840-8895-63c4a1a7d761", "type": "animation", "createdAt": "2026-12-12T00:21:05.201Z", "updatedAt": "2026-12-12T00:21:05.201Z", "prompt": "The dog barks loudly again and again: mouth opening wide and closing, head jerking up with each bark, front feet bracing. The dog is now wearing a bright yellow hooded raincoat that covers its back, chest and body, with the hood down, its legs, head and tail showing. Side view facing right. Big, clear, lively movement.", "width": 63, "height": 53, "assetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c1c142e0-6f2d-4840-8895-63c4a1a7d761/animation.webp?v=1797034865201", "style": "animation", "tags": ["schmoop", "newdogs", "sparkles", "coat_woof"], "contentType": "image/webp", "frameCount": 8, "sourceImageUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c1c142e0-6f2d-4840-8895-63c4a1a7d761/source.png?v=1797034865201", "spritesheetUrl": "https://media.spritefusion.com/pixel-art-assets/5d11e3da-5aae-4694-82f4-7cd8688a8c4f/c1c142e0-6f2d-4840-8895-63c4a1a7d761/spritesheet.png?v=1797034865201", "fps": 8}}}
+{"event": "completed", "data": {"type": "completed", "status": "succeeded", "output_count": 1, "credits": {"remaining": 270}}}

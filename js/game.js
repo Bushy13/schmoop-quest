@@ -10,6 +10,7 @@
   const WALK_SPEED = 4.5 * TILE, SPRINT_SPEED = 7.8 * TILE, ZOOMIES_SPEED = 9.7 * TILE;
   const SNIFF_COOLDOWN = 5, SNIFF_TIME = 4, SNIFF_RADIUS = 7.5 * TILE; // about 5 metres (a car is 7 tiles long, a bed 3)
   const SNEAK_SPEED = 0.45; // sneaking moves at under half walking speed
+  const KITCHEN_SNEAK = 0.7; // (in the Kitchen, where sneaking is the whole game, it's quicker)
   const ZOOMIES_TIME = 5;
   const ZOOMIE_NOISE_CAP = 0.85; // in the quiet levels, zoomies alone never take the noise meter past this
   const CHASE_TIME = 5, MOTH_CHASE_TIME = 4, MOTH_ESCAPE = 2.5, CHASE_RANGE = 3 * TILE, CRITTER_SPEED = 5 * TILE, ESCAPE_DIST = 6 * TILE;
@@ -28,6 +29,14 @@
   const BIG_HW = 17, BIG_HH = 33;
   const dogHW = () => (dogInfo().big ? BIG_HW : DOG_HW), dogHH = () => (dogInfo().big ? BIG_HH : DOG_HW);
   let tooBigT = 0, tooBigAt = null;
+  // How far a point is from the dog, for picking things up, smashing, booping. A normal-sized dog is
+  // measured from its feet (dy pulls the point up, e.g. to the mouth); a big dog's collision box
+  // reaches well beyond that, so it's measured to the nearest part of its body instead.
+  const dogReach = (p, dy = 0) => {
+    if (!dogInfo().big) return Math.hypot(p.x - dog.x, p.y - (dog.y - dy));
+    const ex = BIG_HW - DOG_HW, x = Math.max(dog.x - ex, Math.min(dog.x + ex, p.x)), y = Math.max(dog.y - (BIG_HH - DOG_HW), Math.min(dog.y - dy, p.y));
+    return Math.hypot(p.x - x, p.y - y);
+  };
   const STAR_PCTS = [50, 75, 100], UNLOCK_PCT = 50;
   const TUG_RANGE = 1.6 * TILE, TUG_TIME = 8;
   const TUG_PULL = { easy: 0.19, medium: 0.27, hard: 0.325 }; // how hard the other dog pulls (knot per second)
@@ -172,6 +181,31 @@
   const KEYS = { seen: 'schmoopQuest.seen', complete: 'schmoopQuest.complete', best: 'schmoopQuest.best', dog: 'schmoopQuest.dog', unlocked: 'schmoopQuest.unlocked', levels: 'schmoopQuest.levels', difficulty: 'schmoopQuest.difficulty', options: 'schmoopQuest.options' };
   let best = Number(store.get(KEYS.best)) || 0;
   let dogId = DOGS[store.get(KEYS.dog)] ? store.get(KEYS.dog) : DOG_ORDER[0];
+  // Dogs you earn: beat level 10 for Bobbin, level 20 for Dashy. Each gets a "NEW DOG UNLOCKED!" card once.
+  // The owner asleep in bed has your dog's owner's hair: the blonde recoloured, once per look
+  const BED_OWNERS = new Map();
+  function bedOwnerFor(img) {
+    const look = OWNER_LOOK[dogId] || 'blonde';
+    if (look === 'blonde') return img;
+    if (!BED_OWNERS.has(look)) {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), from = OWNER_COLOURS.hair, to = OWNER_LOOKS[look].hair, map = new Map();
+      for (const k of ['o', 'd', 's', 'b', 'l', 'h']) map.set(hex(from[k]).join(), hex(to[k]));
+      const d = g.getImageData(0, 0, c.width, c.height);
+      for (let i = 0; i < d.data.length; i += 4) { const m = map.get(`${d.data[i]},${d.data[i + 1]},${d.data[i + 2]}`); if (m) [d.data[i], d.data[i + 1], d.data[i + 2]] = m; }
+      g.putImageData(d, 0, 0);
+      BED_OWNERS.set(look, c);
+    }
+    return BED_OWNERS.get(look);
+  }
+  // The owner who comes for you depends on your dog (js/art/people.js OWNER_LOOK)
+  Object.defineProperty(SPRITES, 'owner', { get: () => SPRITES.owners[OWNER_LOOK[dogId] || 'blonde'], configurable: true });
+  const DOG_UNLOCK = { bobbin: 10, dashy: 20 };
+  const DOGS_SEEN_KEY = 'schmoopQuest.dogsSeen';
+  let dogsSeen = (() => { try { return JSON.parse(store.get(DOGS_SEEN_KEY) || '[]'); } catch (e) { return []; } })();
+  const dogUnlocked = id => !DOG_UNLOCK[id] || unlocked > DOG_UNLOCK[id];
+  const pendingDogUnlocks = () => DOG_ORDER.filter(id => DOG_UNLOCK[id] && dogUnlocked(id) && !dogsSeen.includes(id));
   let difficulty = DIFFICULTY[store.get(KEYS.difficulty)] ? store.get(KEYS.difficulty) : 'medium';
   let unlocked = Math.max(1, Number(store.get(KEYS.unlocked)) || 1);
   let levelStats = {};
@@ -227,6 +261,7 @@
     store.set('schmoopQuest.order', '5');
   }
   unlocked = Math.min(LEVEL_COUNT, unlocked);
+  if (!dogUnlocked(dogId)) dogId = DOG_ORDER[0]; // (a locked dog saved from before: back to Harley)
   // A hidden unlock for trying things out: open the game with ?unlock (or #unlock) on the end of the address
   if (location.hash === '#unlock' || /[?&]unlock\b/.test(location.search)) { unlocked = LEVEL_COUNT; store.set(KEYS.unlocked, String(unlocked)); try { history.replaceState(null, '', location.pathname); } catch (e) { /* (file pages may not allow it: fine) */ } }
   // Options: volumes (0-10), screen shake, and reduced motion (no shake, freeze-frames, slow-mo or wipes)
@@ -290,7 +325,7 @@
     startLevel();
   }
 
-  function startLevel() {
+  function startLevel(replay = false) {
     levelStartScore = score;
     BIG_DOG = !!dogInfo().big; // Merlin: snacks only where a dog his size can get to
     world = generateWorld(level, difficulty);
@@ -329,7 +364,7 @@
     lastSecond = Math.ceil(timeLeft);
     updateCamera();
     setState('playing');
-    maybeIntro(world.mode || 'snack', 'playing'); // the first time each kind of game comes up, explain it
+    if (!replay) openIntro(world.mode || 'snack', 'playing'); // the game card, every level (not on a straight replay)
   }
 
   function leaveToMenu() {
@@ -355,7 +390,8 @@
 
     switch (state) {
       case 'title': updateTitle(); break;
-      case 'select': updateSelect(); break;
+      case 'select': select.lockShake = Math.max(0, (select.lockShake || 0) - dt); select.flash = Math.max(0, (select.flash || 0) - dt); updateSelect(); break;
+      case 'dogUnlock': updateEffects(dt); updateDogUnlock(dt); break;
       case 'levels': updateLevels(); break;
       case 'howto': updateHowto(); break;
       case 'options': updateOptions(); break;
@@ -382,8 +418,9 @@
         break;
       case 'intro': updateIntro(); break;
     }
-    if (callout) { callout.life -= dt; if (callout.life <= 0) callout = null; }
+    if (callout && state !== 'intro') { callout.life -= dt; if (callout.life <= 0) callout = null; } // (a level's big opening words wait for its game card)
     tooBigT = Math.max(0, tooBigT - dt);
+    if (dog.say && (dog.say.life -= dt) <= 0) dog.say = null;
     Music.play(musicFor());
     Music.duck(kitchenLooking() || state === 'paused' || (state === 'options' && optionsReturn === 'paused') || lastOneLeft());
     TouchUI.sync({ state, runner: !!chase && state === 'playing', beg: !!beg, confirm: titleConfirm || pauseMenu.confirm, sniffReady: state === 'playing' && sniff.cooldown === 0 });
@@ -395,7 +432,7 @@
   // Sunny outdoors is happy, rain is gloomier, the dark garage is a bit scary, indoors is cosy
   function musicFor() {
     if (state === 'ending') return 'lullaby';
-    if (['title', 'select', 'howto', 'levels', 'roundOver'].includes(state) || (state === 'options' && optionsReturn === 'title')) return 'menu';
+    if (['title', 'select', 'howto', 'levels', 'roundOver', 'dogUnlock'].includes(state) || (state === 'options' && optionsReturn === 'title')) return 'menu';
     if (state === 'snake' || state === 'tug') return 'tense';
     if (world.mode === 'menace' && state === 'playing') return timeLeft <= 5 ? 'menaceFast' : 'menace';
     if (chase && (state === 'playing' || state === 'intro')) return chase.phase === 'intro' ? (world.weather === 'night' ? 'night' : 'sunny') : chase.phase === 'eat' || chase.phase === 'lost' ? null : timeLeft <= 5 ? 'chaseFast' : 'chase';
@@ -511,8 +548,28 @@
       if (!blocked(e.x + dx / steps, e.y, hw, hh)) e.x += dx / steps; else wall.x = true;
       if (!blocked(e.x, e.y + dy / steps, hw, hh)) e.y += dy / steps; else wall.y = true;
     }
+    // Corner help (the player's dog): pushing straight at a wall just beside an opening slides the
+    // dog sideways into line with it, so you don't snag on corners (Merlin has hardly any room to spare)
+    if (e === dog) {
+      const sl = Math.max(Math.abs(dx), Math.abs(dy));
+      if (wall.x && Math.abs(dy) < 1e-3 && dx) e.y += cornerNudge(e, Math.sign(dx), 0, hw, hh) * Math.min(1, sl);
+      if (wall.y && Math.abs(dx) < 1e-3 && dy) e.x += cornerNudge(e, 0, Math.sign(dy), hw, hh) * Math.min(1, sl);
+    }
     if (e === dog && hw > DOG_HW && (wall.x || wall.y)) tooBigCheck(dx, dy);
     return wall;
+  }
+  // Which way (+1 / -1 / 0) to slide sideways so a move of (ux, uy) gets through: the nearest offset
+  // within 14 px where the way ahead is clear
+  function cornerNudge(e, ux, uy, hw, hh) {
+    for (let k = 1; k <= 14; k++) for (const sgn of [1, -1]) {
+      const ox = uy ? sgn * k : 0, oy = ux ? sgn * k : 0;
+      if (!blocked(e.x + ox, e.y + oy, hw, hh) && !blocked(e.x + ox + ux * 3, e.y + oy + uy * 3, hw, hh)) {
+        // only if the whole slide there is clear too
+        for (let j = 1; j < k; j++) if (blocked(e.x + (uy ? sgn * j : 0), e.y + (ux ? sgn * j : 0), hw, hh)) return 0;
+        return sgn;
+      }
+    }
+    return 0;
   }
   // Merlin pushing at a gap a normal-sized dog would fit through: tell him (once per gap, not too often)
   function tooBigCheck(dx, dy) {
@@ -525,7 +582,8 @@
     const at = { x: Math.round(dog.x / TILE), y: Math.round(dog.y / TILE) };
     if (tooBigAt && tooBigAt.x === at.x && tooBigAt.y === at.y) { tooBigT = 1; return; }
     tooBigAt = at; tooBigT = 4;
-    callout = { text: "OH NO, YOU'RE TOO BIG FOR THAT GAP!", life: 2, max: 2, colour: '#ffd84a' };
+    if (world.mode === 'menace') { if (world.tooBigSaid) return; world.tooBigSaid = true; } // (always running into things: just the once)
+    dog.say = { text: 'TOO BIG TO FIT!', life: 1.6 };
   }
 
   // Picks one of four facings from a movement vector. Sticks with the current axis on diagonals
@@ -712,7 +770,7 @@
   function updateScare(dt) {
     dog.scared = Math.max(0, dog.scared - dt);
     if (!anxious()) return;
-    const near = world.cats.some(c => !c.asleep && dist(c, dog) < SCARE_RADIUS);
+    const near = world.cats.some(c => !c.asleep && !(c.flee > 0) && !(c.bolt > 0) && dist(c, dog) < SCARE_RADIUS); // (not one that's running from you)
     if (near && dog.scareArmed && dog.stun <= 0) { scare(SCARE_TIME, 0.5, 'EEP!'); dog.scareArmed = false; }
     if (!near && dog.scared === 0) dog.scareArmed = true;
   }
@@ -727,7 +785,7 @@
       dog.stamina -= dt / Math.max(0.6, 1 / 0.45 + (dogInfo().staminaSecs || 0)); // a full bar lasts ~2.2s (Whiskey +2s, Sparkles -1s)
       if (dog.stamina <= 0) { dog.stamina = 0; dog.exhausted = true; dog.sprinting = false; }
     }
-    const speed = (dog.sprinting ? SPRINT_SPEED * (dogInfo().runMult || 1) : dog.sneaking ? WALK_SPEED * SNEAK_SPEED : WALK_SPEED) * terrain;
+    const speed = (dog.sprinting ? SPRINT_SPEED * (dogInfo().runMult || 1) : dog.sneaking ? WALK_SPEED * (world.mode === 'kitchen' ? KITCHEN_SNEAK : SNEAK_SPEED) : WALK_SPEED) * terrain;
     let vx = ix * speed, vy = iy * speed;
     if (world.weather === 'rain' && (dog.inMud || Math.hypot(dog.vx, dog.vy) > speed * 1.05)) {
       // Slippery mud in the rain: momentum carries you a little
@@ -1309,7 +1367,7 @@
 
   function collectTreats() {
     for (const tr of world.treats) {
-      if (tr.collected || tr.goneT > 0 || Math.hypot(tr.x - dog.x, tr.y - (dog.y - 8)) >= (tr.type.reach || PICKUP_REACH)) continue;
+      if (tr.collected || tr.goneT > 0 || dogReach(tr, 8) >= (tr.type.reach || PICKUP_REACH)) continue;
       tr.collected = true;
       if (tr.plant) tr.plant.ripe = false;
       gainSnack(tr.x, tr.y, tr.type);
@@ -1320,7 +1378,7 @@
   // Raincoat: put it on and the rain doesn't slow you down any more
   function collectPickups() {
     for (const p of world.pickups) {
-      if (p.taken || dist(p, { x: dog.x, y: dog.y - 8 }) > PICKUP_REACH) continue;
+      if (p.taken || dogReach(p, 8) > PICKUP_REACH) continue;
       p.taken = true;
       if (p.kind === 'raincoat' && dogInfo().rainproof) {
         callout = { text: 'NO COAT NEEDED - TOO FLUFFY!', life: 1.8, max: 1.8, colour: '#9ad0ff' };
@@ -1369,7 +1427,7 @@
     const h = world.hive;
     if (!h) return;
     if (!h.honey) { h.refill -= dt; if (h.refill <= 0) h.honey = true; }
-    else if (Math.hypot(h.honeyX - dog.x, h.honeyY - (dog.y - 8)) < PICKUP_REACH) {
+    else if (dogReach({ x: h.honeyX, y: h.honeyY }, 8) < PICKUP_REACH) {
       h.honey = false;
       h.refill = 20;
       score += SNACKS.honey.points;
@@ -1538,6 +1596,21 @@
     for (let i = 0; i < 8; i++) particles.push({ x: dog.x, y: dog.y - 20, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, g: 0, life: 0.3, max: 0.3, color: '#ffffff', size: 2 });
   }
 
+  // A cat that's been barked off twice turns up far away: an open tile you can reach, at least 12 tiles
+  // from you and out of sight (or as far as there is, on a small map)
+  function moveCatAway(cat) {
+    const { W, tiles } = world, [dx0, dy0] = tileOf(dog.x, dog.y);
+    const dists = new Int16Array(tiles.length).fill(-1), q = [dy0 * W + dx0];
+    dists[q[0]] = 0;
+    for (let i = 0; i < q.length; i++) for (const [dx, dy] of DIRS) { const j = q[i] + dy * W + dx; if (dists[j] === -1 && !SOLID[tiles[j]]) { dists[j] = dists[q[i]] + 1; q.push(j); } }
+    const ok = i => !COVER.includes(tiles[i]) && !SLIPPY.includes(tiles[i]);
+    const off = i => { const x = (i % W) * TILE + 16, y = Math.floor(i / W) * TILE + 22; return Math.abs(x - (cam.x + VIEW_W / 2)) > VIEW_W / 2 + 32 || Math.abs(y - (cam.y + VIEW_H / 2)) > VIEW_H / 2 + 40; };
+    let pool = q.filter(i => ok(i) && dists[i] >= 12 && off(i));
+    if (!pool.length) pool = q.filter(i => ok(i) && off(i));
+    if (!pool.length) return;
+    const i = pick(pool);
+    cat.x = (i % W) * TILE + 16; cat.y = Math.floor(i / W) * TILE + 22; cat.vx = cat.vy = 0; cat.t = 1; cat.moving = false;
+  }
   function updateCats(dt) {
     const follow = diff().catFollow * TILE, catSpeed = diff().catSpeed;
     for (const cat of world.cats) {
@@ -1554,6 +1627,12 @@
       }
       cat.cooldown = Math.max(0, cat.cooldown - dt);
       cat.flee = Math.max(0, cat.flee - dt);
+      cat.warned = Math.max(0, (cat.warned || 0) - dt);
+      if (cat.bolt > 0) { // barked at twice: running for it, and once it's out of sight it's gone somewhere else
+        cat.bolt -= dt;
+        const seen = Math.abs(cat.x - (cam.x + VIEW_W / 2)) < VIEW_W / 2 + 16 && Math.abs(cat.y - (cam.y + VIEW_H / 2)) < VIEW_H / 2 + 24;
+        if (!seen || cat.bolt <= 0) { moveCatAway(cat); cat.bolt = 0; cat.flee = 0; cat.cooldown = 6; }
+      }
       cat.swipeT = Math.max(0, cat.swipeT - dt);
       if (dogInfo().catsAvoid && d < 4 * TILE) { // Dashy: the cats know who's queen, and keep their distance
         if (cat.flee <= 0 && !cat.bowed) { floaters.push({ x: cat.x, y: cat.y - 34, text: 'EEP! YOUR MAJESTY...', life: 1.1, color: '#d9a6ff' }); cat.bowed = true; }
@@ -1910,7 +1989,8 @@
   const objRect = o => ({ l: o.tx * TILE, r: (o.tx + o.w) * TILE, t: o.ty * TILE, b: (o.ty + o.h) * TILE });
   function touching(o, pad) {
     const r = objRect(o);
-    return dog.x > r.l - DOG_HW - pad && dog.x < r.r + DOG_HW + pad && dog.y > r.t - pad && dog.y < r.b + DOG_HW + pad;
+    const hw = dogHW(), hh = dogHH(); // (the dog's own box: Merlin's is much bigger)
+    return dog.x > r.l - hw - pad && dog.x < r.r + hw + pad && dog.y > r.t - pad && dog.y - hh < r.b + pad;
   }
   function updateStashes(dt) {
     if (!world.stashes || !world.stashes.length) return;
@@ -2328,10 +2408,19 @@
       f.state = 'escaped'; f.fade = 0.8; scattered = true;
     }
     if (scattered) Sfx.flutter();
+    // Cats: one bark and they back off (and keep their distance a while); bark again while they're
+    // still wary and they bolt, turning up somewhere else on the map. (Harley's nervous woof carries
+    // less far, but works just as well.)
     for (const cat of world.cats) {
-      if (dist(cat, dog) > (anxious() ? 2.5 : 4) * loud * TILE) continue;
+      if (cat.bolt > 0 || dist(cat, dog) > (anxious() ? 3.5 : 4) * loud * TILE) continue;
       if (cat.asleep) { cat.asleep = false; cat.cooldown = 0.6; floaters.push({ x: cat.x, y: cat.y - 34, text: 'MROW?!', life: 1, color: '#ff9a3a' }); }
-      else cat.flee = Math.max(cat.flee, anxious() ? 0.8 : 1.6);
+      else if (cat.warned > 0) {
+        cat.bolt = 2.5; cat.flee = 2.5; cat.warned = 0; cat.cooldown = 8;
+        floaters.push({ x: cat.x, y: cat.y - 34, text: 'YOWL!', life: 1, color: '#ff9a3a' }); Sfx.hiss();
+      } else {
+        cat.flee = Math.max(cat.flee, 2.5); cat.cooldown = Math.max(cat.cooldown, 5.5); cat.warned = 8;
+        floaters.push({ x: cat.x, y: cat.y - 34, text: 'MRRP?!', life: 0.9, color: '#ff9a3a' });
+      }
     }
     if ((world.ducks || []).some(d => dist(d, dog) < R)) scatterDucks();
   }
@@ -2635,8 +2724,8 @@
   const MENACE_TIME = 30, MENACE_STARS = [10, 18, 28];
   const MENACE_PTS = { wheelieBin: 20, statue: 30, boxesWide: 15 };
   const RIVAL_THINK = { easy: 0.9, medium: 0.5, hard: 0.25 }, RIVAL_SPEED = { easy: 0.8, medium: 0.88, hard: 0.96 };
-  const FETCH_THROWS = 5, FETCH_LIMIT = 25;
-  const FETCH_AIM = { easy: 5, medium: 3, hard: 1.2 }, FETCH_DELAY = { easy: 0.8, medium: 0.4, hard: 0.15 }, FETCH_SPEED = { easy: 0.74, medium: 0.84, hard: 0.94 };
+  const FETCH_THROWS = 5, FETCH_LIMIT = 30, FETCH_RIVALS = { easy: 1, medium: 2, hard: 3 };
+  const FETCH_AIM = { easy: 5, medium: 3, hard: 1.2 }, FETCH_GO = 0.35, FETCH_SPEED = { easy: 0.74, medium: 0.82, hard: 0.94 };
   const BEG_TIME = { easy: 100, medium: 90, hard: 75 }, BEG_HOLD = 1.2, BEG_RANGE = 1.6 * TILE, BEG_PINCHES = 3, BEG_RETRY = 6;
   let menace = null, fetchGame = null, beg = null, boop = null, chase = null;
   // Which one of its kind a special level is (0 for the first Lizard Boop, 1 for the next...): later ones are harder
@@ -2667,11 +2756,13 @@
     } else if (world.mode === 'fetch') {
       timeLeft = FETCH_LIMIT;
       const o = { x: world.fetchSpot.x, y: world.fetchSpot.y - 6, dir: 'down', animT: 0 };
-      const r = { id: otherDogId(), x: o.x + 40, y: o.y + 26, dir: 'left', animT: 0, moving: false, score: 0, name: DOGS[otherDogId()].name };
-      world.rivalDog = r;
+      // You against 1 / 2 / 3 of your other dogs (Easy / Medium / Hard), picked at random
+      const ids = shuffle(DOG_ORDER.filter(id => id !== dogId)).slice(0, FETCH_RIVALS[difficulty]);
+      const rivals = ids.map((id, i) => ({ id, x: o.x + 40, y: o.y + 26, dir: 'left', animT: Math.random() * 3, moving: false, score: 0, balls: 0, name: DOGS[id].name, spd: 0.96 + Math.random() * 0.08, n: i }));
+      world.rivalDog = null; world.fetchRivals = rivals;
       // At the dog park, every other dog wants the ball too
       const pack = (world.parkDogs || []).map(p => Object.assign(p, { state: 'fetch', rope: false, name: PARK_DOG_INFO[p.key].name, path: null, waitT: 0, cool: 0 }));
-      fetchGame = { owner: o, rival: r, pack, hog: {}, round: 0, you: 0, them: 0, fastest: null, longest: 0, ball: null };
+      fetchGame = { owner: o, rivals, pack, hog: {}, round: 0, you: 0, them: 0, fastest: null, longest: 0, ball: null };
       startThrow();
     } else if (world.mode === 'beg') {
       timeLeft = BEG_TIME[difficulty];
@@ -2711,7 +2802,7 @@
     dog.stamina = 1;
     // Sticks and shoes: grab one and shake it about
     if (!dog.seq) for (const it of world.items) {
-      if (it.gone || dist(it, dog) > 22) continue;
+      if (it.gone || dogReach(it) > 22) continue;
       it.gone = true;
       startSeq('shakeToy', 1, { item: it });
       floaters.push({ x: dog.x, y: dog.y - 60, text: it.kind === 'shoe' ? 'A SHOE!' : 'A STICK!', life: 0.8, color: '#fff3a0' });
@@ -2793,8 +2884,10 @@
     const o = f.owner;
     o.dir = 'down';
     dog.x = o.x - 40; dog.y = o.y + 26; dog.dir = 'right'; dog.moving = false; dog.path = null; dog.carry = null;
-    const r = f.rival;
-    r.x = o.x + 40; r.y = o.y + 26; r.dir = 'left'; r.moving = false; r.path = null; r.carrying = false; r.state = 'wait';
+    f.rivals.forEach((r, i) => { // in a row beside the owner (you're on her left)
+      const x = o.x + [40, 80, -80][i], y = o.y + 26;
+      r.x = SOLID[world.get(...tileOf(x, y))] ? o.x + 40 : x; r.y = y; r.dir = x > o.x ? 'left' : 'right'; r.moving = false; r.path = null; r.carrying = false; r.state = 'wait';
+    });
     f.pack.forEach((p, i) => { // the dog park lot sit in a row behind
       const x = o.x + (i - (f.pack.length - 1) / 2) * 44, y = o.y + 70;
       if (!SOLID[world.get(...tileOf(x, y))]) { p.x = x; p.y = y; }
@@ -2802,10 +2895,10 @@
     });
   }
   function updateFetch(dt) {
-    const f = fetchGame, o = f.owner, r = f.rival, b = f.ball;
+    const f = fetchGame, o = f.owner, b = f.ball;
     f.t += dt;
     o.animT += dt * 4;
-    r.animT += dt * (r.moving ? 14 : 5);
+    for (const r of f.rivals) r.animT += dt * (r.moving ? 14 : 5);
     for (const p of f.pack) p.animT += dt * (p.moving ? 14 : 5);
     if (f.phase === 'setup') {
       if (f.t > 1.8) { f.phase = 'spin'; f.t = 0; floaters.push({ x: o.x, y: o.y - 104, text: 'WHEEEE-', life: 1.6, color: '#fff3a0' }); Sfx.zoomies(); }
@@ -2829,22 +2922,27 @@
       if (b.u >= 1) {
         b.flying = false; b.z = 0; b.landT = 0;
         b.hidden = world.get(Math.floor(b.x / TILE), Math.floor((b.y - 4) / TILE)) === T.BUSH;
-        b.revealed = 1.2;
-        Sfx.thud();
+        // you only see it land if it lands on screen; otherwise, all you saw was which way it went
+        const vis = Math.abs(b.x - (cam.x + VIEW_W / 2)) < VIEW_W / 2 && Math.abs(b.y - (cam.y + VIEW_H / 2)) < VIEW_H / 2;
+        b.revealed = vis ? 1.2 : 0;
+        if (vis) Sfx.thud();
         for (let i = 0; i < 6; i++) particles.push({ x: b.x, y: b.y, vx: (Math.random() - 0.5) * 60, vy: -30, g: 120, life: 0.4, max: 0.4, size: 2, color: '#c8e86a' });
       }
     } else b.landT += dt;
     b.revealed = Math.max(0, b.revealed - dt);
+    // Nobody moves until everybody can: every dog sets off together, a moment after the throw
+    if (f.t < FETCH_GO) { dog.moving = false; for (const r of f.rivals) r.moving = false; for (const p of f.pack) p.moving = false; return true; }
+    if (!f.went) { f.went = true; floaters.push({ x: dog.x, y: dog.y - 70, text: 'GO!', life: 0.8, color: '#7fe08a', scale: 2 }); Sfx.woof(); }
     timeLeft = Math.max(0, FETCH_LIMIT - f.timer); // the clock shows this throw's time
     if (sniff.active > SNIFF_TIME - 0.05) b.revealed = 4; // a sniff finds it
     f.timer += dt;
     // The other dog: heads for roughly where it went, searches about, then grabs it
-    updateFetchRival(dt);
+    for (const r of f.rivals) updateFetchRival(dt, r);
     updateFetchPack(dt);
     // You grab it by running onto it; steals by bumping the carrier (any dog can, at the dog park)
     const free = !b.flying && !b.carrier;
-    const grabbers = [['you', dog], ['rival', r], ...f.pack.filter(p => p.cool <= 0).map(p => ['pack', p])];
-    if (free) { const g = grabbers.find(([, e]) => dist(b, e) < 18); if (g) grabBall(g[0], g[1]); }
+    const grabbers = [['you', dog], ...f.rivals.map(r => ['rival', r]), ...f.pack.filter(p => p.cool <= 0).map(p => ['pack', p])];
+    if (free) { const g = grabbers.find(([, e]) => (e === dog ? dogReach(b) : dist(b, e)) < 18); if (g) grabBall(g[0], g[1]); }
     b.stealCool = Math.max(0, (b.stealCool || 0) - dt);
     if (b.carrier && b.stealCool <= 0) {
       const c = fetchCarrier();
@@ -2869,8 +2967,8 @@
       const c = fetchCarrier();
       b.x = c.x; b.y = c.y;
       if (Math.hypot(c.x - o.x, c.y - o.y) < 40) { // delivered!
-        if (b.carrier === 'you') { f.you++; score += 50; f.fastest = f.fastest === null ? f.timer : Math.min(f.fastest, f.timer); } else f.them++;
-        floaters.push({ x: o.x, y: o.y - 100, text: b.carrier === 'you' ? `GOOD DOG, ${dogInfo().name}!` : `GOOD DOG, ${r.name}!`, life: 1.6, color: b.carrier === 'you' ? '#7fe08a' : '#ffb3b3', scale: 2 });
+        if (b.carrier === 'you') { f.you++; score += 50; f.fastest = f.fastest === null ? f.timer : Math.min(f.fastest, f.timer); } else { f.them++; b.rivalDog.balls++; }
+        floaters.push({ x: o.x, y: o.y - 100, text: b.carrier === 'you' ? `GOOD DOG, ${dogInfo().name}!` : `GOOD DOG, ${b.rivalDog.name}!`, life: 1.6, color: b.carrier === 'you' ? '#7fe08a' : '#ffb3b3', scale: 2 });
         if (b.carrier === 'you') Sfx.brave(); else Sfx.deny();
         f.phase = 'cheer'; f.t = 0; f.ball = { ...b, carrier: null, x: o.x, y: o.y - 40, gone: true };
         dog.carry = null;
@@ -2885,7 +2983,7 @@
   }
   function launchBall() {
     const f = fetchGame, o = f.owner;
-    // Somewhere reachable in the park, far away about half the time
+    // Anywhere you can get to (bar right at her feet): all you see is which way it went
     const { W, tiles } = world, [ox, oy] = tileOf(o.x, o.y);
     const dists = new Int16Array(tiles.length).fill(-1), q = [oy * W + ox];
     dists[q[0]] = 0;
@@ -2893,30 +2991,34 @@
     // (Merlin can only fetch from where a dog his size can get to)
     const big = dogInfo().big && floodFillBig({ W, tiles }, ...tileOf(dog.x, dog.y));
     const fits = i => !big || big.dist[i] >= 0;
-    const far = Math.random() < 0.5, pool = q.filter(i => fits(i) && (far ? dists[i] >= 16 : dists[i] >= 7 && dists[i] < 16));
-    const i = pick(pool.length ? pool : q.filter(fits).slice(-20).concat(pool.length ? [] : q.filter(fits).length ? [] : q.slice(-20)));
+    const pool = q.filter(i => fits(i) && dists[i] >= 4);
+    const i = pick(pool.length ? pool : q.filter(fits).length ? q.filter(fits) : q);
     const tx = (i % W) * TILE + 16, ty = Math.floor(i / W) * TILE + 22;
     const len = Math.hypot(tx - o.x, ty - o.y);
-    f.ball = { x: o.x, y: o.y - 2, x0: o.x, y0: o.y - 2, tx, ty, u: 0, dur: 0.6 + len / 600, peak: 60 + len * 0.25, z: 40, flying: true, carrier: null, revealed: 0, len };
+    f.ball = { x: o.x, y: o.y - 2, x0: o.x, y0: o.y - 2, tx, ty, u: 0, dur: Math.min(2.4, 0.6 + len / 600), peak: Math.min(240, 60 + len * 0.25), z: 40, flying: true, carrier: null, revealed: 0, len };
     f.longest = Math.max(f.longest, Math.round(len / TILE));
-    f.phase = 'race'; f.t = 0; f.timer = 0; timeLeft = FETCH_LIMIT;
+    f.phase = 'race'; f.t = 0; f.timer = 0; f.went = false; timeLeft = FETCH_LIMIT;
     o.dir = dirFrom(tx - o.x, ty - o.y, 'down');
     floaters.push({ x: o.x, y: o.y - 104, text: 'OOPS!', life: 1, color: '#ffb040', scale: 2 });
     Sfx.swipe ? Sfx.swipe() : Sfx.thud();
-    const r = f.rival, aim = FETCH_AIM[difficulty] * TILE, a = Math.random() * Math.PI * 2;
-    r.guess = { x: tx + Math.cos(a) * aim * Math.random(), y: ty + Math.sin(a) * aim * Math.random() };
-    r.state = 'delay'; r.waitT = FETCH_DELAY[difficulty] + (r.id === 'harley' ? 0.4 : 0); r.path = null;
-    for (const p of f.pack) { p.waitT = 0.5 + Math.random() * 1.8; p.path = null; p.cool = 0; }
+    // The other dogs saw which way it went too, and guess how far (Hard ones guess better)
+    const ux = (tx - o.x) / (len || 1), uy = (ty - o.y) / (len || 1), err = { easy: 0.55, medium: 0.34, hard: 0.18 }[difficulty];
+    for (const r of f.rivals) {
+      const d = Math.max(3 * TILE, len * (1 + (Math.random() * 2 - 1) * err)), side = (Math.random() - 0.5) * FETCH_AIM[difficulty] * TILE;
+      r.guess = { x: o.x + ux * d - uy * side, y: o.y + uy * d + ux * side };
+      r.state = 'delay'; r.waitT = 0; r.path = null; // (off the moment everyone's let go)
+    }
+    for (const p of f.pack) { p.waitT = 0; p.path = null; p.cool = 0; }
   }
-  function updateFetchRival(dt) {
-    const f = fetchGame, r = f.rival, b = f.ball, o = f.owner;
-    const speed = SPRINT_SPEED * FETCH_SPEED[difficulty];
-    if (b.carrier === 'rival') { // home with it
+  function updateFetchRival(dt, r) {
+    const f = fetchGame, b = f.ball, o = f.owner;
+    const speed = SPRINT_SPEED * FETCH_SPEED[difficulty] * r.spd;
+    if (b.carrier === 'rival' && b.rivalDog === r) { // home with it
       if (!r.path || !r.path.length) { const [tx, ty] = tileOf(o.x, o.y + 30); r.path = findPath(r.x, r.y, tx, ty); }
       if (walkPath(r, speed, dt)) { const dx = o.x - r.x, dy = o.y - r.y, d = Math.hypot(dx, dy) || 1; moveEntity(r, (dx / d) * speed * dt, (dy / d) * speed * dt, 8, 6); r.moving = true; }
       return;
     }
-    if (b.carrier === 'you' || b.carrier === 'pack') { // chase whoever has it to steal it
+    if (b.carrier) { // chase whoever has it to steal it
       const c = fetchCarrier();
       r.repathT = (r.repathT || 0) - dt;
       if (r.repathT <= 0) { r.repathT = 0.5; const [tx, ty] = tileOf(c.x, c.y); r.path = findPath(r.x, r.y, tx, ty); }
@@ -2943,14 +3045,14 @@
     if (walkPath(r, speed, dt)) { r.path = null; r.state = 'search'; if (Math.random() < 0.3) floaters.push({ x: r.x, y: r.y - 56, text: 'SNIFF SNIFF', life: 0.7, color: '#fff3a0' }); }
   }
   function grabBall(who, pk = null) {
-    const b = fetchGame.ball, r = fetchGame.rival;
-    b.carrier = who; b.hidden = false; b.stealCool = 1.2; b.packDog = who === 'pack' ? pk : null;
-    r.path = null; r.repathT = 0;
+    const b = fetchGame.ball;
+    b.carrier = who; b.hidden = false; b.stealCool = 1.2; b.packDog = who === 'pack' ? pk : null; b.rivalDog = who === 'rival' ? pk : null;
+    for (const r of fetchGame.rivals) { r.path = null; r.repathT = 0; }
     if (pk) { pk.holdT = 0; pk.path = null; }
     if (who === 'you') { dog.carry = { kind: 'ball' }; floaters.push({ x: dog.x, y: dog.y - 60, text: 'GOT IT! BRING IT BACK!', life: 1.2, color: '#7fe08a' }); Sfx.pickup(1); }
-    else { dog.carry = null; const c = pk || r; floaters.push({ x: c.x, y: c.y - 60, text: `${c.name} GOT IT!`, life: 1.2, color: '#ffb3b3' }); }
+    else { dog.carry = null; const c = pk; floaters.push({ x: c.x, y: c.y - 60, text: `${c.name} GOT IT!`, life: 1.2, color: '#ffb3b3' }); }
   }
-  const fetchCarrier = () => { const b = fetchGame.ball; return b.carrier === 'you' ? dog : b.carrier === 'rival' ? fetchGame.rival : b.carrier === 'pack' ? b.packDog : null; };
+  const fetchCarrier = () => { const b = fetchGame.ball; return b.carrier === 'you' ? dog : b.carrier === 'rival' ? b.rivalDog : b.carrier === 'pack' ? b.packDog : null; };
   // The dog park lot: after a moment they all pile after the ball (or whoever has it); one with the
   // ball runs away from whoever's closest
   function updateFetchPack(dt) {
@@ -2959,7 +3061,7 @@
       p.cool = Math.max(0, p.cool - dt);
       p.fast = true;
       if (b.carrier === 'pack' && b.packDog === p) {
-        const near = [dog, f.rival, ...f.pack.filter(q => q !== p)].reduce((a, c) => (dist(c, p) < dist(a, p) ? c : a));
+        const near = [dog, ...f.rivals, ...f.pack.filter(q => q !== p)].reduce((a, c) => (dist(c, p) < dist(a, p) ? c : a));
         const dx = p.x - near.x, dy = p.y - near.y, d = Math.hypot(dx, dy) || 1;
         p.runA = (p.runA ?? Math.atan2(dy, dx)) + (Math.random() - 0.5) * dt * 3;
         const want = Math.atan2(dy / d, dx / d); p.runA += Math.sin(want - p.runA) * dt * 2;
@@ -3001,7 +3103,7 @@
     // Given snacks land on the ground: eat them (before a seagull does)
     for (const d of beg.drops) {
       d.t += dt;
-      if (!d.gone && d.t > 0.25 && dist(d, dog) < 18) {
+      if (!d.gone && d.t > 0.25 && dogReach(d) < 18) {
         d.gone = true;
         gainSnack(d.x, d.y, d.type);
       }
@@ -3144,8 +3246,8 @@
   // and slower lizards; Hard has less time, quicker lizards, more up at once, and the odd blue-tongue
   // that opens wide and hisses first (boop that one and it bites: -3 seconds and a yelp). Each Lizard
   // Boop after the first is a little quicker.
-  const BOOP_GOAL = 15, BOOP_REACH = 38, BOOP_BITE = 3;
-  const BOOP_TIME = { easy: 75, medium: 60, hard: 45 }, BOOP_HOLD = { easy: 2.5, medium: 2, hard: 1.6 }, BOOP_UP = { easy: 2, medium: 2, hard: 3 };
+  const BOOP_GOAL = 15, BOOP_REACH = 38, BOOP_BITE = 3, BOOP_BONUS = 3; // (each boop tops the clock up)
+  const BOOP_TIME = { easy: 25, medium: 20, hard: 15 }, BOOP_HOLD = { easy: 2.5, medium: 2, hard: 1.6 }, BOOP_UP = { easy: 2, medium: 2, hard: 3 };
   function setupBoop() {
     const k = modeIndex();
     timeLeft = BOOP_TIME[difficulty];
@@ -3168,7 +3270,11 @@
       const free = world.holes.filter(h => !busy.has(h) && dist(h, boopPoint()) > BOOP_REACH + 24);
       if (free.length) {
         const bitey = difficulty === 'hard' && Math.random() < 0.18;
-        b.lizards.push({ hole: pick(free), state: 'rise', t: 0, hold: b.hold * (0.85 + Math.random() * 0.3) * (bitey ? 1.2 : 1), bitey, blinkT: 0.5 + Math.random() });
+        // they'd rather pop up away from the dog: standing still in the middle doesn't pay
+        const wts = free.map(h => Math.pow(dist(h, boopPoint()), 1.6));
+        let r = Math.random() * wts.reduce((a, w) => a + w, 0), hole = free[free.length - 1];
+        for (let i = 0; i < free.length; i++) { r -= wts[i]; if (r <= 0) { hole = free[i]; break; } }
+        b.lizards.push({ hole, state: 'rise', t: 0, hold: b.hold * (0.85 + Math.random() * 0.3) * (bitey ? 1.2 : 1), bitey, blinkT: 0.5 + Math.random() });
       }
       b.spawnT = b.gap[0] + Math.random() * (b.gap[1] - b.gap[0]);
     }
@@ -3178,7 +3284,7 @@
       if (z.state === 'rise' && z.t >= 0.18) { z.state = 'up'; z.t = 0; if (z.bitey) { Sfx.hiss(); floaters.push({ x: z.hole.x, y: z.hole.y - 26, text: 'HISSS!', life: 0.8, color: '#8ab4ff' }); } }
       else if (z.state === 'up' && z.t >= z.hold) { z.state = 'sink'; z.t = 0; if (!z.bitey) b.missed++; }
       else if ((z.state === 'sink' || z.state === 'booped') && z.t >= (z.state === 'booped' ? 0.45 : 0.2)) z.state = 'gone';
-      if ((z.state === 'up' || z.state === 'rise') && dist(z.hole, nose) <= BOOP_REACH && !(dog.stun > 0)) {
+      if ((z.state === 'up' || z.state === 'rise') && (dogInfo().big ? dogReach(z.hole, 8) : dist(z.hole, nose)) <= BOOP_REACH && !(dog.stun > 0)) {
         if (z.bitey) { // a blue-tongue: ouch
           z.state = 'sink'; z.t = 0;
           b.bites++;
@@ -3196,6 +3302,7 @@
         const pts = 10 * Math.min(COMBO_MAX, combo.n);
         score += pts;
         dog.boopT = 0.3;
+        timeLeft += BOOP_BONUS; b.bonusT = 0.8;
         Sfx.squeak();
         floaters.push({ x: z.hole.x, y: z.hole.y - 30, text: combo.n >= 2 ? `BOOP! X${Math.min(COMBO_MAX, combo.n)}` : 'BOOP!', life: 0.9, color: COMBO_COLOURS[Math.min(COMBO_MAX, combo.n)] });
         for (let i = 0; i < 5; i++) particles.push({ x: z.hole.x + (Math.random() - 0.5) * 12, y: z.hole.y - 14, vx: (Math.random() - 0.5) * 60, vy: -50 - Math.random() * 40, g: 80, life: 0.7, max: 0.7, color: '#ff8ab0', size: 3 });
@@ -3204,6 +3311,7 @@
     }
     b.lizards = b.lizards.filter(z => z.state !== 'gone');
     dog.boopT = Math.max(0, (dog.boopT || 0) - dt);
+    b.bonusT = Math.max(0, (b.bonusT || 0) - dt);
     if (timeLeft <= 0) finishMode();
   }
   // The holes (in the ground layer) and the heads (depth-sorted with everything else)
@@ -3243,12 +3351,12 @@
   //     or too much running and it's "HUH?" and straight to amber).
   //   AMBER: a moment's warning (the humming stops) before they turn round or set off along the
   //     benches. Stop! (Later on, sometimes they don't turn after all.)
-  //   RED: walking side-on, turning or looking. ANY movement off the rug: "HEY! OUT OF THE KITCHEN,
+  //   RED: walking side-on (a sneak gets by, anything faster is seen), turning or looking (ANY movement). Seen off the rug: "HEY! OUT OF THE KITCHEN,
   //     NAUGHTY BOY/GIRL!" and it's back to the rug.
   // Food falls off the bench and rolls (or skids) all over the floor.
   // Snaffle 5 / 6 / 7 bits (Easy / Medium / Hard) before time runs out; bits left lying about too long
   // get swept up. Each Kitchen after the first, they check more often.
-  const KITCHEN_GOAL = { easy: 10, medium: 10, hard: 10 }, KITCHEN_TIME = 90, KITCHEN_CLOSE = 90;
+  const KITCHEN_GOAL = { easy: 10, medium: 10, hard: 10 }, KITCHEN_TIME = 90, KITCHEN_CLOSE = 90, KITCHEN_STRIKES = 3;
   const KITCHEN_TELL = { easy: 0.85, medium: 0.6, hard: 0.4 }, KITCHEN_COOK = { easy: [3, 6], medium: [2.4, 5], hard: [1.8, 4] };
   const KITCHEN_FOODS = { BREAKFAST: ['toast', 'sausage', 'cheese'], LUNCH: ['sandwich', 'cheese', 'tomato'], DINNER: ['drumstick', 'carrot', 'sausage'], 'SUNDAY ROAST': ['drumstick', 'carrot', 'peas'], 'MIDNIGHT SNACK': ['cookie', 'cheese', 'pizza'] };
   let kitchen = null;
@@ -3297,7 +3405,8 @@
     // The owner's day
     if (o.state === 'cook') { // GREEN
       o.dir = 'up';
-      if (!onRug && fast) K.sus += dt * 0.9; // running's noisy
+      // The suspicion meter: running's noisy, plain walking gets noticed slowly, sneaking not at all
+      if (!onRug && moving && !dog.sneaking) K.sus += dt * (fast ? 0.9 : 0.22);
       if (dog.woofT > 0.3) K.sus = 1; // a bark? that'll do it
       // bits fall off the bench while they chop
       if ((K.dropT -= dt) <= 0 && K.drops.filter(d => !d.gone).length < 3) {
@@ -3343,7 +3452,10 @@
       }
     } else if (o.state === 'scold') {
       o.dir = 'down';
-      if (o.t >= 2 && !K.sent) { o.state = 'cook'; o.t = 0; K.sus = 0; o.dur = 2 + Math.random() * 2; }
+      if (o.t >= 2 && !K.sent) {
+        if (K.out) { finishMode(); return; } // 3 strikes: kicked out of the kitchen
+        o.state = 'cook'; o.t = 0; K.sus = 0; o.dur = 2 + Math.random() * 2;
+      }
     }
     // The light: a sound when it changes, and on red, ANY movement off the rug is spotted (standing
     // right under their feet while they're looking is spotted too)
@@ -3356,15 +3468,17 @@
     K.lightT += dt;
     if (light === 'red' && o.state !== 'scold' && !onRug && !K.sent && K.lightT > KITCHEN_LEEWAY) {
       const underfoot = o.state === 'look' && dog.y < world.laneY + 40 && Math.abs(dog.x - o.x) < 44;
-      if (moving || underfoot) {
-        o.state = 'scold'; o.t = 0; K.caught++; o.dir = 'down';
+      const seen = o.state === 'walk' ? moving && !dog.sneaking : moving; // walking along the benches they miss a sneak
+      if (seen || underfoot) {
+        o.state = 'scold'; o.t = 0; K.caught++; o.dir = 'down'; K.sus = 1;
+        K.out = K.caught >= KITCHEN_STRIKES;
         const who = dogInfo().pronoun === 'she' ? 'GIRL' : 'BOY';
-        kitchenSay(underfoot && !moving ? `HEY! I CAN SEE YOU! OUT, NAUGHTY ${who}!` : `HEY! OUT OF THE KITCHEN, NAUGHTY ${who}!`, 2.2);
+        kitchenSay(K.out ? `THAT'S IT! OUT YOU GO, NAUGHTY ${who}!` : underfoot && !seen ? `HEY! I CAN SEE YOU! OUT, NAUGHTY ${who}!` : `HEY! OUT OF THE KITCHEN, NAUGHTY ${who}!`, 2.2);
         Sfx.call(); shake(3, 0.2); breakCombo();
         K.sent = true; dog.path = null; K.light = 'red';
       }
     }
-    if (o.state === 'cook') K.sus = Math.max(0, K.sus - dt * (moving ? 0 : 0.35));
+    if (o.state === 'cook') K.sus = Math.max(0, K.sus - dt * (!moving ? 0.35 : dog.sneaking ? 0.2 : 0));
     K.freezeT = Math.max(0, K.freezeT - dt);
     // Bits of food: they fall off the bench, bounce, roll (or skid) somewhere on the floor and wait
     // (then get swept up)
@@ -3378,7 +3492,7 @@
         d.spin = e * d.roll * 9;
         if (u >= 1) { d.landed = true; d.x = d.tx; d.y = d.ty; }
       } else if ((d.life -= dt) <= 0) { d.gone = true; K.swept++; floaters.push({ x: d.x, y: d.y - 30, text: 'SWEPT UP!', life: 0.9, color: '#cfd3e0' }); continue; }
-      if (!K.sent && dist(d, dog) < 24) {
+      if (!K.sent && dogReach(d) < 24) {
         d.gone = true; world.found++; hud.pop = 0.35;
         combo.n = combo.t > 0 ? combo.n + 1 : 1; combo.t = 8; combo.best = Math.max(combo.best, combo.n);
         score += 15 * Math.min(COMBO_MAX, combo.n);
@@ -3439,8 +3553,25 @@
     const K = kitchen; if (!K) return;
     const light = kitchenLight(), x = VIEW_W - 34, y = 40;
     drawTrafficLight(x, y, light, 2);
-    const word = light === 'green' ? 'GO' : light === 'amber' ? 'CAREFUL' : 'FREEZE!';
-    drawText(ctx, word, x + 18, y + 84, { scale: light === 'red' ? 3 : 2, align: 'right', color: LIGHT_COLOURS[light][0], shadow: '#1a1020' });
+    const walkin = K.owner.state === 'walk'; // red, but they're looking where they're going: a sneak gets by
+    const word = light === 'green' ? 'GO' : light === 'amber' ? 'CAREFUL' : walkin ? 'SNEAK ONLY' : 'FREEZE!';
+    drawText(ctx, word, x + 18, y + 84, { scale: light === 'red' && !walkin ? 3 : 2, align: 'right', color: LIGHT_COLOURS[light][0], shadow: '#1a1020' });
+    // The suspicion meter: how close they are to noticing you (full = they turn round)
+    const mw = 96, mx = x + 18 - mw, my = y + 132, sus = Math.min(1, K.sus);
+    drawText(ctx, 'NOTICED', x + 18, my - 13, { align: 'right', color: '#cfd3e0', shadow: '#1a1020' });
+    ctx.fillStyle = '#1a1020'; ctx.fillRect(mx - 2, my - 2, mw + 4, 12);
+    ctx.fillStyle = '#3a3f52'; ctx.fillRect(mx, my, mw, 8);
+    const hot = sus > 0.7 && Math.floor(t * 8) % 2 === 0;
+    ctx.fillStyle = sus < 0.4 ? '#3ae06a' : sus < 0.7 ? '#ffb43a' : hot ? '#ffffff' : '#ff4a4a';
+    ctx.fillRect(mx, my, Math.round(mw * sus), 8);
+    // Strikes: told off 3 times and you're out
+    drawText(ctx, 'TOLD OFF', x + 18, my + 18, { align: 'right', color: '#cfd3e0', shadow: '#1a1020' });
+    for (let i = 0; i < KITCHEN_STRIKES; i++) {
+      const bx = x + 18 - (KITCHEN_STRIKES - i) * 20, by = my + 32, on = i < K.caught;
+      ctx.fillStyle = '#1a1020'; ctx.fillRect(bx, by, 16, 16);
+      ctx.fillStyle = on ? '#ff4a4a' : '#3a3f52'; ctx.fillRect(bx + 2, by + 2, 12, 12);
+      if (on) drawText(ctx, 'X', bx + 8, by + 3, { align: 'center', color: '#ffffff', shadow: null });
+    }
   }
 
   // ==== Bird Chase ====
@@ -3456,7 +3587,10 @@
   const RH = 300, RGY = 267, RDOG = 110;                // view height, the ground line, the dog's x on screen
   const SCN_H = 225, SCN_GY = 192, SCN_OFF = RH - SCN_H;
   const JUMP_V = 390, GRAV = 1250, SHORT_HOP = 2.4;      // let go early and it falls faster: a smaller hop
-  const CHASE_LEN = 60, CHASE_SPEED = { easy: 185, medium: 205, hard: 225 }, CHASE_REACT = { easy: 0.5, medium: 0.4, hard: 0.3 };
+  // Easy is gentler (slower, roomier, 3 trips), Hard is a real test (faster, packed, 1 trip, 90 seconds)
+  const CHASE_LENS = { easy: 60, medium: 60, hard: 90 }, CHASE_TRIPS = { easy: 3, medium: 2, hard: 1 };
+  const CHASE_SPEED = { easy: 200, medium: 246, hard: 295 }, CHASE_REACT = { easy: 0.6, medium: 0.4, hard: 0.25 };
+  const chaseTrips = () => CHASE_TRIPS[difficulty];
   // How far up the dog is at time u into a jump, and when it's above height h on the way up and down
   const jumpTimes = h => { const d = JUMP_V * JUMP_V - 2 * GRAV * h; if (d <= 0) return null; const r = Math.sqrt(d); return [(JUMP_V - r) / GRAV, (JUMP_V + r) / GRAV]; };
   const JUMP_T = 2 * JUMP_V / GRAV;                       // a full jump's time in the air
@@ -3470,12 +3604,14 @@
   };
   // Things that come at you: how fast (on top of your own speed)
   const CHASE_MOVES = { soccer: 60, skateboard: 95, crab: 26, beachBall: 48, tennis: 70, dog: 42 };
+  const PUDDLES = new Map();
+  const puddleSprite = (w, kind) => { const key = kind + Math.round(w); if (!PUDDLES.has(key)) PUDDLES.set(key, runPuddle(Math.round(w), kind)); return PUDDLES.get(key); };
   const chaseSprite = o => {
     const S = SPRITES.runner.obstacles;
     if (o.kind === 'dog') return cycleFrame(SPRITES.parkDogs[o.breed].left.run, 12);
     if (o.kind === 'crab') return SPRITES.crab.left[Math.floor(t * 8) % 2];
-    if (o.kind === 'puddle') return S.puddle[o.v % S.puddle.length];
-    if (o.kind === 'rockpool') return S.rockpool[o.v % S.rockpool.length];
+    if (o.kind === 'puddle' || o.kind === 'rockpool') return puddleSprite(o.pw || 46, o.kind === 'rockpool' ? 'rock' : 'water');
+    if (o.kind === 'bridgeGap' || o.kind === 'pondGap') return null;
     return S[o.kind];
   };
 
@@ -3497,36 +3633,147 @@
   }
 
   function setupChase() {
-    const k = modeIndex(), v0 = CHASE_SPEED[difficulty] + 8 * k, acc = (45 + 10 * k) / CHASE_LEN;
+    const k = modeIndex(), v0 = CHASE_SPEED[difficulty] + 10 * k, acc = (54 + 12 * k) / 60, CHASE_LEN = CHASE_LENS[difficulty];
     const sAt = tau => v0 * tau + 0.5 * acc * tau * tau;
     const tauAt = s => (-v0 + Math.sqrt(v0 * v0 + 2 * acc * Math.max(0, s))) / acc;
     const area = CHASE_POOL[world.area] ? world.area : 'park';
     chase = {
-      k, v0, acc, sAt, tauAt, area, bird: world.area === 'beach' ? 'gull' : 'magpie',
+      k, v0, acc, sAt, tauAt, area, len: CHASE_LEN, bird: world.area === 'beach' ? 'gull' : 'magpie',
       phase: 'intro', it: 0, s: 0, v: 0, y: 0, vy: 0, onGround: true, floor: 0, coyote: 0, buffer: 0,
       stretch: 0, squash: 0, trips: 0, safe: 0, tripT: 0, spin: 0, lead: 0, leadShown: 0,
-      barkT: 1.4, woof: 0, woofText: 'WOOF!', woof2: 0, birdX: chaseW() + 40, birdY: -30, birdHas: false, birdGone: false, squawk: null,
-      pizza: { x: 330 - RDOG, y: 0, vy: 0, state: 'ground' }, bones: 0, boneTotal: 0, won: false, endT: 0, parts: [], hearts: [],
-      obs: [], boneList: [], texts: [],
+      barkT: 1.4, woof: 0, woofText: 'WOOF!', birdX: chaseW() + 40, birdY: -30, birdHas: false, birdGone: false, squawk: null,
+      pizza: { x: 380 - RDOG, y: 0, vy: 0, state: 'ground' }, bones: 0, boneTotal: 0, won: false, endT: 0, parts: [], hearts: [],
+      obs: [], boneList: [], texts: [], bubble: null,
+      hills: [], bridges: [], soft: [], boosts: [], ponds: [], stones: [], softT: 0, boostT: 0, boostsGot: 0,
     };
-    // The course: obstacles spaced so each one can be cleared (a full jump's length plus time to react),
-    // with a random gap on top. Things that come at you start further out, and leave room behind them.
-    // Now and then a quick double or triple: two or three still things with just room to land between
-    // them, so it's jump, land, jump. (Doubles from the first chase, triples from the second; more of
-    // them later on and on Hard.)
+    const C = chase, hw = dogBody(dogId).hw;
+    const end = sAt(CHASE_LEN - 3.2), mid = [sAt(CHASE_LEN * 0.35), sAt(CHASE_LEN * 0.65)]; // (the last 3 seconds are clear: the dog catches the bird up)
+    const start = sAt(2.4) + 60;
+    // ---- The ground: flat stretches and gentle humps; a footbridge over a stream in the park; soft
+    // sand at the beach; and a few boost snacks. Obstacles keep off the steep bits and the specials.
+    const clear = []; // [from, to]: no obstacles in here
+    {
+      let x = start + 200;
+      while (x < end - 400) {
+        x += 900 + Math.random() * 900;
+        const L = 260 + Math.random() * 200, h = Math.random() < 0.25 ? -(5 + Math.random() * 3) : 10 + Math.random() * (area === 'beach' ? 10 : 14);
+        if (x + L > end) break;
+        C.hills.push({ a: x, b: x + L, h });
+        x += L;
+      }
+    }
+    const hillAt = s => { let g = 0; for (const H of C.hills) if (s > H.a && s < H.b) { const u = Math.sin(Math.PI * (s - H.a) / (H.b - H.a)); g += H.h * u * u; } return g; };
+    const flatAt = (s, w = 0, lim = 0.07) => { for (const p of [s, s + w / 2, s + w]) if (Math.abs(hillAt(p + 4) - hillAt(p - 4)) / 8 > lim) return false; return true; };
+    const inHill = (a, b) => C.hills.some(H => a < H.b && b > H.a);
+    // specials sit on flat ground: find a flat spot from x on
+    const flatSpot = (x, len) => { for (let tries = 0; tries < 40; tries++, x += 90) if (!inHill(x - 30, x + len + 30) && x + len < end - 100) return x; return null; };
+    const vAt = s => v0 + acc * tauAt(s);
+    if (area === 'park') { // 1-2 footbridges (from the second one on, sometimes a plank's missing)
+      const n = 1 + (k >= 1 ? 1 : 0) + (Math.random() < 0.4 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const at = flatSpot(start + (end - start) * (0.2 + 0.6 * (i + Math.random() * 0.6) / n), 190);
+        if (at === null || C.bridges.some(B => Math.abs(B.a - at) < 500)) continue;
+        const B = { a: at, b: at + 190, gap: null };
+        if (Math.random() < 0.65) { // broken: a gap in the middle to jump (the further it is, the harder)
+          const v = vAt(at) , jt = jumpTimes(3);
+          const gmax = Math.max(30, (v * (jt[1] - jt[0]) - 2 * hw - v * 0.16) / 0.8);
+          const gw = Math.min(120, 30 + Math.random() * (gmax - 30) * (difficulty === 'easy' ? 0.55 : difficulty === 'hard' ? 0.98 : 0.85));
+          B.gap = { a: at + 95 - gw / 2, b: at + 95 + gw / 2 };
+        }
+        C.bridges.push(B);
+        clear.push([B.a - 80, B.b + 70]);
+      }
+    }
+    if (area === 'beach') { // soft sand: slows you for a moment
+      const n = 2 + (k >= 1 ? 1 : 0) + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) {
+        const at = flatSpot(start + (end - start) * ((i + 0.2 + Math.random() * 0.6) / n), 160);
+        if (at === null || C.soft.some(P => Math.abs(P.a - at) < 400)) continue;
+        const len = 110 + Math.random() * 80;
+        C.soft.push({ a: at, b: at + len });
+        clear.push([at - 60, at + len + vAt(at) * 1.2]);
+      }
+    }
+    // The pond, once every Chase, somewhere in the middle: too wide to jump, with three stepping stones
+    // across it. Hop stone, stone, stone, bank, one straight after another. On Easy and Medium the stones
+    // are a full held jump apart at the speed you'll be going: press as you land, hold, and you land in
+    // the same spot on the next one. On Hard they're a little closer, so you let go a touch early.
+    {
+      const STONE_TOP = 10, STONE_W = { easy: 60, medium: 52, hard: 44 }[difficulty], fr = { easy: 1, medium: 1, hard: 0.92 }[difficulty];
+      const T0 = jumpTimes(STONE_TOP)[1], T3 = (JUMP_V + Math.sqrt(JUMP_V * JUMP_V + 2 * GRAV * STONE_TOP)) / GRAV; // bank up to a stone, a stone down to the bank
+      const layout = v => { // stone centres from the near bank, and the pond's length
+        const c1 = Math.max(48, v * T0 * fr - hw), c2 = c1 + v * JUMP_T * fr, c3 = c2 + v * JUMP_T * fr;
+        return { cs: [c1, c2, c3], len: c3 + Math.max(48, v * T3 * fr - hw) };
+      };
+      let L = layout(vAt((mid[0] + mid[1]) / 2));
+      let at = null; // (somewhere flat in the middle that's not on a bridge, soft sand or the like)
+      for (let tries = 0; tries < 16 && at === null; tries++) {
+        const spread = tries < 8 ? 0 : (mid[1] - mid[0]) * 0.4, a0 = mid[0] - spread, a1 = mid[1] + spread;
+        const x = flatSpot(a0 + Math.random() * Math.max(0, a1 - a0 - L.len), L.len * 1.15 + 60);
+        if (x !== null && !clear.some(([a, b]) => x - vAt(x) < b && x + L.len * 1.15 + vAt(x) > a)) at = x;
+      }
+      if (at !== null) {
+        L = layout(vAt(at + L.len / 2)); // (at the speed you'll actually be going there)
+        const P = { a: at, b: at + L.len, kind: area === 'beach' ? 'rock' : area === 'dogpark' ? 'pond' : 'lily', said: false };
+        let x = at;
+        L.cs.forEach((c, i) => {
+          const sa = Math.round(at + c - STONE_W / 2);
+          C.obs.push({ kind: 'pondGap', x, w: sa - x, bx0: 0, bx1: sa - x, h: 2, flat: true, run: 0, base: 0 });
+          C.stones.push({ a: sa, b: sa + STONE_W, top: STONE_TOP, n: i });
+          x = sa + STONE_W;
+        });
+        C.obs.push({ kind: 'pondGap', x, w: P.b - x, bx0: 0, bx1: P.b - x, h: 2, flat: true, run: 0, base: 0 });
+        C.ponds.push(P);
+        clear.push([at - vAt(at) * 0.9, P.b + vAt(at) * 0.8]); // a clear run-up and a moment after
+      }
+    }
+    // boost snacks: a quick burst of speed (and it wins your place back after a trip)
+    for (let i = 0, n = 2 + (Math.random() < 0.5 ? 1 : 0); i < n; i++) {
+      const at = flatSpot(start + (end - start) * ((i + 0.3 + Math.random() * 0.5) / n), 40);
+      if (at === null || clear.some(([a, b]) => at > a - 40 && at < b + 40)) continue;
+      if (C.ponds.some(P => P.b > at - 40 && P.a < at + vAt(at) * 1.35 * 2.8 + 60)) continue; // (no zooming over the stepping stones: they're spaced for your normal speed)
+      C.boosts.push({ x: at, y: 14, got: false });
+      clear.push([at - 50, at + vAt(at) * 1.35 * 0.9]); // (a moment clear while you speed up; after that the gaps are spaced for the zoom)
+      C.boosts[C.boosts.length - 1].zone = at + vAt(at) * 1.35 * 2.8;
+    }
+    C.groundAt = s => {
+      let g = hillAt(s);
+      for (const B of C.bridges) if (s > B.a && s < B.b) g += 14 * Math.sin(Math.PI * (s - B.a) / (B.b - B.a));
+      return g;
+    };
+    for (const H of C.hills) if (H.h > 0) for (let i = 1; i <= 3; i++) { const bx = H.a + (H.b - H.a) * i / 4; C.boneList.push({ x: bx, y: C.groundAt(bx) + 40 + (i === 2 ? 14 : 0) }); }
+    for (const B of C.bridges) if (B.gap) C.obs.push({ kind: 'bridgeGap', x: B.gap.a, w: B.gap.b - B.gap.a, bx0: 0, bx1: B.gap.b - B.gap.a, h: 2, flat: true, run: 0, base: C.groundAt((B.gap.a + B.gap.b) / 2) });
+
+    // ---- Obstacles: spaced so each one can be cleared (a full jump's length plus time to react),
+    // with a random gap on top. Things that come at you start further out. Now and then a quick run of
+    // 2-5 still things with just room to land between them (jump, land, jump...); now and then two
+    // benches in a row (hop from seat to seat); puddles of any size, right up to the longest jump.
     const pool = CHASE_POOL[area], react = CHASE_REACT[difficulty] * (1 - 0.06 * k) * (k === 0 ? 1.15 : 1);
-    const end = sAt(CHASE_LEN - 1.8), hw = dogBody(dogId).hw;
-    const clusterOdds = Math.min(0.6, 0.34 + 0.07 * k + (difficulty === 'hard' ? 0.1 : difficulty === 'easy' ? -0.04 : 0));
-    const tripleOdds = k >= 1 ? Math.min(0.5, 0.2 + 0.08 * k + (difficulty === 'hard' ? 0.1 : 0)) : 0;
-    let x = sAt(2.4) + 60, last = null, run = 0, runLeft = 0, runAt = 0;
+    const clusterOdds = Math.min(0.75, 0.42 + 0.07 * k + (difficulty === 'hard' ? 0.18 : difficulty === 'easy' ? -0.18 : 0));
+    const tripleOdds = difficulty === 'easy' ? 0.08 : Math.min(0.6, 0.18 + 0.1 * k + (difficulty === 'hard' ? 0.15 : 0));
+    const longOdds = difficulty === 'easy' ? 0 : Math.min(0.6, 0.1 + 0.07 * k + (difficulty === 'hard' ? 0.25 : 0));
+    const benchPairOdds = Math.min(0.6, 0.3 + 0.08 * k);
+    let x = start, last = null, run = 0, runLeft = 0, runAt = 0;
+    const blocked = (a, b) => clear.find(([p, q]) => a < q && b > p);
     while (x < end) {
-      const tau = tauAt(x), v = v0 + acc * tau;
+      // keep out of the specials and off the steep bits
+      const cl = blocked(x - 10, x + 60);
+      if (cl) { x = cl[1] + 10; runLeft = 0; continue; }
+      if (inHill(x - 110, x + 180)) { x += 24; runLeft = 0; continue; } // (jumps over humps aren't fair: the ground cuts them short)
+      const tau = tauAt(x), zoom = C.boosts.some(b => x > b.x && x < b.zone), v = vAt(x) * (zoom ? 1.35 : 1);
+      if (zoom) runLeft = 0;
       const inRun = runLeft > 0;
       const ok = pool.filter(([kind, , from = 0]) => tau >= from && kind !== last && !(kind === 'bench' && last === 'bench')
         && !(inRun && (kind === 'bench' || CHASE_MOVES[kind])));
       let r = Math.random() * ok.reduce((a, e) => a + e[1] * (e[0] === 'puddle' && world.weather === 'rain' ? 2 : 1), 0), kind = ok[0][0];
       for (const [kd, w] of ok) { r -= w * (kd === 'puddle' && world.weather === 'rain' ? 2 : 1); if (r <= 0) { kind = kd; break; } }
       const o = { kind, x, v: Math.floor(Math.random() * 3), breed: pick(PARK_DOGS), bounce: Math.random() * 3, rot: 0 };
+      if (kind === 'puddle' || kind === 'rockpool') { // any size, up to nearly the longest jump you can make
+        const jt = jumpTimes(3), wmax = Math.max(40, (v * (jt[1] - jt[0]) - 2 * hw - v * 0.14) / 0.76);
+        const big = Math.random() < 0.35 + 0.05 * k ? 1 : Math.random() * 0.6;
+        o.pw = Math.round(Math.min(wmax * (difficulty === 'easy' ? 0.75 : difficulty === 'hard' ? 0.99 : 0.95), 34 + big * (wmax - 34)));
+        if (inRun) o.pw = Math.min(o.pw, 70);
+      }
       const spr = chaseSprite(o), w = kind === 'bench' ? RUN_BENCH.w : spr.width;
       const move = CHASE_MOVES[kind] || 0;
       if (move) { o.vx = move; o.x = x + move * (chaseW() - RDOG) / (v + move); } // it meets you about at x
@@ -3534,22 +3781,33 @@
       // its bump box (from its left edge, and how high)
       if (kind === 'dog') Object.assign(o, { bx0: 16, bx1: w - 16, h: 32 });
       else if (kind === 'bench') Object.assign(o, { bx0: 0, bx1: w, h: RUN_BENCH.seat });
-      else if (kind === 'puddle' || kind === 'rockpool') Object.assign(o, { bx0: w * 0.2, bx1: w * 0.8, h: 2, flat: true });
+      else if (kind === 'puddle' || kind === 'rockpool') Object.assign(o, { bx0: w * 0.12, bx1: w * 0.88, h: 2, flat: true });
       else if (kind === 'beachBall') Object.assign(o, { bx0: 2, bx1: w - 2, h: spr.height - 2 });
       else Object.assign(o, { bx0: Math.min(6, w * 0.15), bx1: w - Math.min(6, w * 0.15), h: spr.height - 2 }); // (the very edges don't count)
-      // In a double or triple, the next one starts once you could be up past its height after landing
+      // In a run, the next one starts once you could be up past its height after landing
       if (inRun) { const jt = jumpTimes(Math.max(6, o.h)) || [0.1]; o.x = Math.max(x + 10, runAt + v * jt[0] - o.bx0); x = o.x; }
-      chase.obs.push(o);
+      if (blocked(o.x - 10, o.x + w + 10) || inHill(o.x - 110, o.x + w + 130)) { x = o.x + 30; runLeft = 0; continue; } // (a run that would end up somewhere it can't go: stop it there)
+      o.base = C.groundAt(o.x + w / 2);
+      C.obs.push(o);
       // a bone floating over the top for a clean jump (or along the seat of a bench)
-      if (kind === 'bench') chase.boneList.push({ x: x + w / 2, y: RUN_BENCH.seat + 14 });
-      else if (Math.random() < 0.5 && !move) chase.boneList.push({ x: x + w / 2, y: o.h + 26 + Math.random() * 10 });
+      if (kind === 'bench') C.boneList.push({ x: o.x + w / 2, y: o.base + RUN_BENCH.seat + 14 });
+      else if (Math.random() < 0.45 && !move) C.boneList.push({ x: o.x + w / 2, y: o.base + o.h + 26 + Math.random() * 10 });
       last = kind;
       o.run = inRun ? run : 0;
-      // Start a double or triple after this one? (only from something still, and not in the first seconds)
-      if (!inRun && !move && kind !== 'bench' && tau > 3 && Math.random() < clusterOdds) { run++; o.run = run; runLeft = Math.random() < tripleOdds ? 2 : 1; }
-      else if (inRun) runLeft--;
+      // Start a run after this one? (only from something still, and not in the first seconds)
+      if (!inRun && !move && !zoom && kind !== 'bench' && tau > 3 && Math.random() < clusterOdds) {
+        run++; o.run = run;
+        runLeft = Math.random() < longOdds ? 3 + (k >= 1 && Math.random() < 0.5 ? 1 : 0) : Math.random() < tripleOdds ? 2 : 1;
+      } else if (inRun) runLeft--;
       let gap;
-      if (runLeft > 0) {
+      if (kind === 'bench' && tau > 6 && Math.random() < benchPairOdds && !blocked(o.x + w, o.x + 2 * w + 120) && !inHill(o.x, o.x + 2 * w + 200)) {
+        // two benches in a row: a short hop from one seat to the next
+        const o2 = { ...o, x: o.x + w + 34 + Math.random() * 20, run: 0 };
+        o2.base = C.groundAt(o2.x + w / 2);
+        C.obs.push(o2);
+        C.boneList.push({ x: o2.x - 20, y: o.base + RUN_BENCH.seat + 34 }); // a bone over the hop
+        x = o2.x; gap = v * (0.6 + react) + 50 + Math.random() * v * 0.4;
+      } else if (runLeft > 0) {
         // Just room to land and go again: take off in the middle of the window for clearing this one,
         // and wherever you land, the next must still be clearable after a moment to react. (runAt:
         // the furthest you can have got to before taking off again; its height's climb is added when
@@ -3558,10 +3816,12 @@
         const lo = o.x + o.bx1 + hw - v * jt[1], hi = o.x + o.bx0 - hw - v * jt[0];
         runAt = (lo + hi) / 2 + v * JUMP_T + hw + v * (0.17 + Math.random() * 0.07 + (difficulty === 'easy' ? 0.08 : difficulty === 'medium' ? 0.03 : 0));
         gap = 0;
-      } else gap = v * (0.6 + react) + Math.random() * v * 0.6 * (1 - 0.1 * k) + (kind === 'bench' ? 50 : 0) + (o.run ? v * 0.2 : 0);
+      } else gap = v * (0.5 + react) + Math.random() * v * 0.45 * (1 - 0.1 * k) + (kind === 'bench' ? 50 : 0) + (o.run ? v * 0.2 : 0);
       x = Math.max(o.x, x) + w + gap * (move ? 1.25 : 1);
     }
-    chase.boneTotal = chase.boneList.length;
+    C.obs.sort((a, b) => a.x - b.x);
+    C.boneTotal = C.boneList.length;
+    C.endS = sAt(CHASE_LEN);
     timeLeft = CHASE_LEN;
     world.goal = 0;
   }
@@ -3587,18 +3847,27 @@
     // The bird: ahead and up, bobbing; it drops back a little closer when you're doing well, and
     // pulls away after a trip
     c.leadShown += (c.lead - c.leadShown) * Math.min(1, dt * 2);
-    const birdHome = () => ({ x: Math.min(W - 60, W * 0.62 + 80 * c.leadShown) + Math.sin(t * 1.3) * 10, y: RGY - 134 + Math.sin(t * 2.1) * 7 });
+    const birdHome = () => {
+      const p = { x: Math.min(W - 60, W * 0.62 + 80 * c.leadShown) + Math.sin(t * 1.3) * 10, y: RGY - 134 + Math.sin(t * 2.1) * 7 };
+      // the last 3 seconds: the dog's catching up, and the bird drops back right in front of its nose
+      const u = c.phase === 'run' ? Math.max(0, Math.min(1, (c.tauAt(c.s) - (c.len - 3)) / 2)) : c.phase === 'drop' ? 1 : 0;
+      if (u > 0) { const e = u * u * (3 - 2 * u); p.x += (RDOG + 64 + Math.sin(t * 9) * 4 - p.x) * e; p.y += (RGY - c.groundAt(c.s) - 66 + Math.sin(t * 11) * 3 - p.y) * e; }
+      return p;
+    };
     const towards = (p, k) => { c.birdX += (p.x - c.birdX) * Math.min(1, dt * k); c.birdY += (p.y - c.birdY) * Math.min(1, dt * k); };
 
     if (c.phase === 'intro') { updateChaseIntro(dt, birdHome, towards); return; }
     if (c.phase === 'run' || c.phase === 'trip') {
       // Speed: the course's pace (it builds up through the run), slowed right down by a trip
       if (c.phase === 'run') {
-        const want = c.v0 + c.acc * c.tauAt(c.s);
-        c.v = Math.min(want, c.v + 260 * dt);
+        let want = c.v0 + c.acc * c.tauAt(c.s);
+        if (c.softT > 0) want *= 0.66;  // soft sand
+        if (c.boostT > 0) want *= 1.35; // a boost snack
+        c.v = c.v < want ? Math.min(want, c.v + (c.boostT > 0 ? 520 : 260) * dt) : Math.max(want, c.v - 700 * dt);
       } else c.v *= Math.exp(-7 * dt);
+      c.softT = Math.max(0, c.softT - dt); c.boostT = Math.max(0, c.boostT - dt);
       c.s += c.v * dt;
-      timeLeft = Math.max(0, CHASE_LEN - c.tauAt(c.s));
+      timeLeft = Math.max(0, c.len - c.tauAt(c.s));
       // Things that come at you start moving once they're on screen
       for (const o of c.obs) {
         if (o.gone) continue;
@@ -3616,14 +3885,15 @@
         Sfx.jump();
       }
       const body = dogBody(dogId);
-      // What's underneath: the ground, or the seat of a bench
-      const prevY = c.y;
-      let floor = 0;
+      // What's underneath: the ground (over the hills), or the seat of a bench
+      const prevY = c.y, gnd = c.groundAt(c.s);
+      let floor = gnd;
       for (const o of c.obs) if (o.kind === 'bench' && !o.gone && !o.fly) {
-        const a = o.x + RUN_BENCH.armW - 4, b = o.x + o.w - RUN_BENCH.armW + 4;
-        if (c.s + body.hw > a && c.s - body.hw < b && prevY >= RUN_BENCH.seat - 4) floor = RUN_BENCH.seat;
+        const a = o.x + RUN_BENCH.armW - 4, b = o.x + o.w - RUN_BENCH.armW + 4, seat = o.base + RUN_BENCH.seat;
+        if (c.s + body.hw > a && c.s - body.hw < b && prevY >= seat - 4) floor = Math.max(floor, seat);
       }
-      if (c.onGround && floor < c.floor) { c.onGround = false; c.coyote = 0.08; c.vy = 0; } // ran off the end of the bench
+      for (const P of c.stones) if (c.s + body.hw > P.a && c.s - body.hw < P.b && prevY >= P.top - 4) floor = Math.max(floor, P.top); // a stepping stone
+      if (c.onGround && c.floor - floor > 3) { c.onGround = false; c.coyote = 0.08; c.vy = 0; } // ran off the end of the bench (or a stone)
       c.floor = floor;
       if (!c.onGround) {
         c.vy -= (c.vy > 0 && !jumpHeld() ? GRAV * SHORT_HOP : GRAV) * dt;
@@ -3635,6 +3905,20 @@
         }
       } else c.y = floor;
       if (c.onGround && c.phase === 'run' && Math.random() < dt * 10) chaseDust(1, c.s - 12, c.y);
+      for (const P of c.ponds) if (!P.said && P.a - c.s < chaseW() - RDOG - 40) { P.said = true; chaseSay('HOP ACROSS!', '#9ad0ff'); }
+      // Soft sand: slows you for a moment
+      if (c.onGround && c.phase === 'run') for (const P of c.soft) if (c.s > P.a && c.s < P.b) {
+        if (!P.hit) { P.hit = true; chaseSay('SLOWED!', '#e8c890'); }
+        c.softT = 0.35;
+        if (Math.random() < dt * 30) chaseDust(1, c.s - 8, c.y, '#d8b878');
+      }
+      // Boost snacks: a burst of speed, and after a trip it wins your place back
+      for (const b of c.boosts) if (!b.got && c.phase === 'run' && Math.abs(b.x - c.s) < body.hw + 10 && b.y > c.y - 6 && b.y < c.y + body.hh + 14) {
+        b.got = true; c.boostsGot++; c.boostT = 2.4; score += 20; Sfx.golden();
+        if (c.trips && c.lead > 0) { c.lead = 0; callout = { text: 'CAUGHT UP!', life: 1.4, max: 1.4, rainbow: true }; }
+        else callout = { text: 'ZOOM!', life: 1, max: 1, colour: '#ffd84a' };
+        chaseSay('NOM! ZOOM!', '#ffd84a');
+      }
       // Bones
       for (const b of c.boneList) if (!b.got && Math.abs(b.x - c.s) < body.hw + 6 && b.y > c.y - 4 && b.y < c.y + body.hh + 14) {
         b.got = true; c.bones++; score += 10; Sfx.pickup(Math.min(6, 1 + c.bones % 6));
@@ -3646,36 +3930,39 @@
         const x0 = o.x + o.bx0, x1 = o.x + o.bx1;
         if (c.s + body.hw <= x0 || c.s - body.hw >= x1) continue;
         let hitIt = false;
+        const rel = c.y - chaseBase(o); // (how high the dog is above the ground it's standing on)
         if (o.kind === 'bench') {
           const arms = [[o.x, o.x + RUN_BENCH.armW], [o.x + o.w - RUN_BENCH.armW, o.x + o.w]];
-          hitIt = c.y < RUN_BENCH.seat - 3 || arms.some(([a, b]) => c.s + body.hw > a && c.s - body.hw < b && c.y < RUN_BENCH.arm - 1);
+          hitIt = rel < RUN_BENCH.seat - 3 || arms.some(([a, b]) => c.s + body.hw > a && c.s - body.hw < b && rel < RUN_BENCH.arm - 1);
         } else if (o.kind === 'beachBall') {
           const low = Math.abs(Math.sin(o.bounce + t * 4.2)) * 22;
-          hitIt = c.y < low + o.h && c.y + body.hh > low;
-        } else hitIt = c.y < o.h - 1;
+          hitIt = rel < low + o.h && rel + body.hh > low;
+        } else hitIt = rel < o.h - 1;
         if (hitIt) { chaseTrip(o); break; }
       }
       // The auto-bark: lots of it (a quieter woof each time, now and then a WOOF WOOF!), and the bird
       // sometimes squawks back
+      const closing = c.phase === 'run' && c.tauAt(c.s) > c.len - 3;
       if ((c.barkT -= dt) <= 0 && c.phase === 'run') {
-        const dbl = Math.random() < 0.3;
-        c.barkT = 0.7 + Math.random() * 0.6 + (dbl ? 0.2 : 0); c.woof = dbl ? 0.55 : 0.4;
-        c.woofText = dbl ? 'WOOF WOOF!' : pick(['WOOF!', 'WOOF!', 'BARK!', 'ARF!']);
+        const dbl = !closing && Math.random() < 0.3;
+        c.barkT = closing ? 0.28 + Math.random() * 0.08 : 0.7 + Math.random() * 0.6 + (dbl ? 0.2 : 0); c.woof = dbl ? 0.55 : 0.4;
+        c.woofText = closing ? 'WOOF WOOF WOOF!' : dbl ? 'WOOF WOOF!' : pick(['WOOF!', 'WOOF!', 'BARK!', 'ARF!']);
         Sfx.woof(0.55 + Math.random() * 0.25); if (dbl) Sfx.woof(0.5, 0.16);
-        if (Math.random() < 0.22) c.squawk = { text: pick(['SQUAWK!', 'CAW!', 'NYAH NYAH!', 'MINE!', 'TOO SLOW!']), life: 0.9 };
+        if (closing ? Math.random() < 0.5 : Math.random() < 0.22) c.squawk = { text: closing ? pick(['EEK!', 'OK OK!', 'HELP!', 'EEEK!']) : pick(['SQUAWK!', 'CAW!', 'NYAH NYAH!', 'MINE!', 'TOO SLOW!']), life: 0.7 };
       }
       if (c.phase === 'trip') {
         c.tripT += dt;
         if (c.tripT >= 1.05) {
-          if (c.trips >= 2) { c.phase = 'lost'; c.endT = 0; c.v = 0; callout = { text: 'IT GOT AWAY...', life: 2, max: 2, colour: '#9ad0ff' }; Sfx.whimper(); }
+          if (c.trips >= chaseTrips()) { c.phase = 'lost'; c.endT = 0; c.v = 0; callout = { text: 'IT GOT AWAY...', life: 2, max: 2, colour: '#9ad0ff' }; Sfx.whimper(); }
           else { c.phase = 'run'; c.safe = 1.3; c.v = 0; }
         }
       }
-      towards(birdHome(), 3);
-      if (c.phase === 'run' && c.tauAt(c.s) >= CHASE_LEN) { // made it: one last big bark and the bird lets go
+      towards(birdHome(), c.tauAt(c.s) > c.len - 3 ? 7 : 3);
+      if (c.phase === 'run' && c.tauAt(c.s) >= c.len) { // made it: one last big bark and the bird lets go
         c.phase = 'drop'; c.endT = 0; c.woof = 0.8; Sfx.bark();
         c.squawk = { text: 'ARGH! FINE!', life: 1.2 };
         c.pizza = { x: c.s + (c.birdX - RDOG) + 12, y: RGY - c.birdY - 14, vy: 30, state: 'fall', spin: 0 };
+        c.endFlat = c.groundAt(c.s); // (the course is flat by now)
         c.birdHas = false;
         callout = { text: 'IT DROPPED THE PIZZA!', life: 1.6, max: 1.6, rainbow: true };
       }
@@ -3686,12 +3973,15 @@
       // the bird flaps off, the pizza tumbles down, the dog slows up and stops right at it
       c.birdX += 120 * dt; c.birdY -= 50 * dt;
       const p = c.pizza;
-      if (p.state === 'fall') { p.vy -= 400 * dt; p.y += p.vy * dt; p.spin += dt * 9; if (p.y <= 0) { p.y = 0; p.state = 'ground'; chaseDust(5, p.x, 0); Sfx.plop(); } }
+      const g0 = c.groundAt(p.x);
+      if (p.state === 'fall') { p.vy -= 400 * dt; p.y += p.vy * dt; p.spin += dt * 9; if (p.y <= g0) { p.y = g0; p.state = 'ground'; chaseDust(5, p.x, g0); Sfx.plop(); } }
       const dx = p.x - 16 - c.s;
       c.v = Math.max(0, Math.min(c.v, dx * 3));
       c.s += c.v * dt;
-      if (!c.onGround) { c.vy -= GRAV * dt; c.y += c.vy * dt; if (c.y <= 0) { c.y = 0; c.onGround = true; } }
-      else c.y = 0;
+      const gd = c.groundAt(c.s);
+      if (!c.onGround) { c.vy -= GRAV * dt; c.y += c.vy * dt; if (c.y <= gd) { c.y = gd; c.onGround = true; } }
+      else c.y = gd;
+      c.floor = gd;
       if (p.state === 'ground' && dx < 3 && c.onGround) { c.phase = 'eat'; c.endT = 0; }
       return;
     }
@@ -3714,20 +4004,31 @@
       if (c.endT >= 2.8) finishMode();
     }
   }
-  // The opening scene. A key, click or tap skips it.
-  const INTRO = { spot: 1.6, trot: 2.3, swoop: 2.9, grab: 3.6, settle: 4.6, words: 4.2, go: 5.8 };
+  // The opening scene. A key, click or tap skips it. The dog sniffs along... "WAIT..." "WAIT, WHAT'S
+  // THAT I SMELL?" ...sniffs harder... "OH MY GOD! PIZZA!" (a happy dance, hearts everywhere), trots
+  // over, and the bird swoops down and grabs it. "NO! THAT'S MY PIZZA!"
+  const INTRO = { wait: 1.3, smell: 2.3, sniff2: 3.7, pizza: 4.8, trot: 6.4, swoop: 6.6, grab: 7.3, words: 7.9, go: 9.2 };
+  function chaseBubble(text, life) { chase.bubble = { text, life }; }
   function updateChaseIntro(dt, birdHome, towards) {
     const c = chase, at = c.it, W = chaseW();
     c.it += dt;
     const passed = k => at < INTRO[k] && c.it >= INTRO[k];
     if (c.it > 0.25 && (hit('Enter', ...JUMP, 'Mouse0'))) { // skip to the start of the run
-      c.it = INTRO.go; c.birdHas = true; c.pizza.state = 'taken'; c.birdX = birdHome().x; c.birdY = birdHome().y; c.buffer = 0;
+      c.it = INTRO.go; c.birdHas = true; c.pizza.state = 'taken'; c.birdX = birdHome().x; c.birdY = birdHome().y; c.buffer = 0; c.bubble = null; c.hearts = [];
     }
-    if (passed('spot')) { chaseSay('!', '#ffd84a'); Sfx.distract(); }
-    if (passed('trot')) chaseSay('PIZZA!', '#ffd84a');
-    // trot towards it (the world scrolls past), then stop dead when the bird grabs it
+    if (c.bubble && (c.bubble.life -= dt) <= 0) c.bubble = null;
+    if (passed('wait')) { chaseBubble('WAIT...', 1); Sfx.distract(); }
+    if (passed('smell')) chaseBubble("WAIT, WHAT'S THAT I SMELL?", 1.4);
+    if (passed('pizza')) {
+      chaseBubble('OH MY GOD! PIZZA!', 1.6); Sfx.golden();
+      for (let i = 0; i < 26; i++) c.hearts.push({ x: RDOG + (Math.random() - 0.5) * 30, y: RGY - 40 - Math.random() * 16, vx: (Math.random() - 0.5) * 160, vy: -40 - Math.random() * 110, life: 1.4 + Math.random() * 0.6, max: 1.8, size: 1 + Math.floor(Math.random() * 2) });
+    }
+    if (c.it >= INTRO.pizza && c.it < INTRO.trot && Math.random() < dt * 14) c.hearts.push({ x: RDOG + (Math.random() - 0.5) * 40, y: RGY - 44 - Math.random() * 10, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40, life: 1.2, max: 1.2, size: 1 + Math.floor(Math.random() * 2) });
+    // a slow sniff along (the world drifts by), stop to think, trot over; then stop dead when it's taken
+    const sniffing = c.it < INTRO.wait || (c.it >= INTRO.sniff2 && c.it < INTRO.pizza);
     const trotting = c.it >= INTRO.trot && c.it < INTRO.grab;
-    c.v = trotting ? Math.min(75, c.v + 300 * dt) : Math.max(0, c.v - 400 * dt);
+    const want = trotting ? 80 : sniffing ? 16 : 0;
+    c.v = c.v < want ? Math.min(want, c.v + 300 * dt) : Math.max(want, c.v - 400 * dt);
     c.s += c.v * dt;
     if (c.it >= INTRO.swoop && c.it < INTRO.grab) { // swooping down from the top right onto the pizza
       const u = (c.it - INTRO.swoop) / (INTRO.grab - INTRO.swoop), px = RDOG + (c.pizza.x - c.s), py = RGY - 12;
@@ -3739,26 +4040,31 @@
     if (passed('grab')) {
       c.birdHas = true; c.pizza.state = 'taken'; Sfx.quack(); Sfx.flutter();
       c.squawk = { text: 'MINE!', life: 1.2 };
-      chaseSay('HEY!!', '#ff9a9a'); c.woof = 0.6; Sfx.bark();
+      chaseBubble("NO! THAT'S MY PIZZA!", 1.4); c.woof = 0.6; Sfx.bark();
     }
     if (c.it >= INTRO.grab) towards(birdHome(), 2.2);
     if (c.it >= INTRO.go) {
-      c.phase = 'run'; c.v = 0; c.texts = [];
+      c.phase = 'run'; c.v = 0; c.texts = []; c.bubble = null;
       callout = { text: 'GO!', life: 1.1, max: 1.1, colour: '#7fe08a' };
       Sfx.start();
     }
   }
+  // The ground under an obstacle (things rolling at you go up and down with it)
+  const chaseBase = o => o.vx ? chase.groundAt(o.x + o.w / 2) : (o.base || 0);
   function chaseTrip(o) {
     const c = chase;
     c.trips++; c.phase = 'trip'; c.tripT = 0; c.lastTrip = o.kind;
     c.vy = 150; c.onGround = false;
     Sfx.yelp(); Sfx.thud(); shake(5, 0.3);
-    if (o.flat) { chaseSay('SPLOSH!', '#9ad0ff'); Sfx.splash(); chaseDust(8, c.s + 10, 0, '#9ad0ff'); }
+    if (o.flat) { chaseSay(o.kind === 'bridgeGap' ? 'SPLASH! IN THE STREAM!' : o.kind === 'pondGap' ? 'SPLASH! IN THE POND!' : 'SPLOSH!', '#9ad0ff'); Sfx.splash(); chaseDust(o.kind === 'bridgeGap' || o.kind === 'pondGap' ? 14 : 8, c.s + 10, c.y, '#9ad0ff'); }
     else { o.fly = { t: 0 }; Sfx.crash(); }
     chaseDust(8, c.s + 8, c.y);
+    // in the pond: you scramble out on the far bank (the rest of the pond is behind you)
+    const P = o.kind === 'pondGap' && c.ponds.find(P => o.x >= P.a && o.x < P.b);
+    if (P) { for (const q of c.obs) if (q.kind === 'pondGap' && q.x >= P.a && q.x < P.b) q.gone = true; c.s = Math.max(c.s, P.b + 6); }
     // clear the way just ahead, so you're not straight back over
     for (const q of c.obs) if (q !== o && q.x - c.s < 150 && q.x + q.w > c.s - 20) { q.gone = true; chaseDust(6, q.x + q.w / 2, 4, '#ffffff'); }
-    if (c.trips === 1) { c.lead = 1; callout = { text: 'OOF! FALLING BEHIND!', life: 1.6, max: 1.6, colour: '#ff9a9a' }; }
+    if (c.trips < chaseTrips()) { c.lead = 1; callout = { text: c.trips === chaseTrips() - 1 ? 'OOF! ONE MORE AND IT GETS AWAY!' : 'OOF! FALLING BEHIND!', life: 1.6, max: 1.6, colour: '#ff9a9a' }; }
   }
 
   // ---- Drawing ----
@@ -3831,18 +4137,28 @@
     pg.fillStyle = dim(area === 'beach' ? '#e4c88a' : '#6abe52', K); for (let x = 0; x < PW; x += 3) pg.fillRect(x, 4 + (x % 2), 2, 3);
     for (let i = 0; i < 40; i++) { pg.fillStyle = dim(P[1 + (i % 3)], K); pg.fillRect((i * 29) % PW, 10 + (i * 13) % (SCN_H - GROUND_TOP - 10), 1 + (i % 2), 1); }
     if (area === 'dogpark') { pg.fillStyle = dim('#78c05c', K); pg.fillRect(0, 14, PW / 2, SCN_H); }
-    const out = { sky, stars, far, mid, path, top: GROUND_TOP + SO, night, rain };
+    const out = { sky, stars, far, mid, path, top: GROUND_TOP + SO, night, rain, pathCol: dim(P[0], K), waterCol: [dim('#2a6ab0', K), dim('#4a8ed0', K), dim('#a8d4f0', K)], softCol: [dim('#c8a060', K), dim('#b48a4e', K)] };
     CHASE_SCENERY.set(key, out);
     return out;
   }
-  function drawChaseBackdrop(g, area, weather, s, W) {
+  function drawChaseBackdrop(g, area, weather, s, W, groundAt = null, water = null) {
     const sc = chaseScenery(area, weather);
     g.drawImage(sc.sky, 0, 0, W, RH);
     const tile = (img, k, y = 0) => { const off = -((s * k) % img.width + img.width) % img.width; for (let x = off; x < W; x += img.width) g.drawImage(img, Math.round(x), y); };
     if (sc.stars) tile(sc.stars, 0.03);
     tile(sc.far, 0.12, SCN_OFF);
     tile(sc.mid, 0.45, SCN_OFF);
-    tile(sc.path, 1, sc.top);
+    if (!groundAt) { tile(sc.path, 1, sc.top); return; }
+    // the path, in thin strips raised and lowered over the hills
+    const P = sc.path, PW = P.width, ph = P.height, s0 = Math.floor(s);
+    for (let X = 0; X < W; ) {
+      const tx = ((X + s0) % PW + PW) % PW, sw = Math.min(4, PW - tx);
+      const wx = s0 + X - RDOG + sw / 2, gy = Math.round(groundAt(wx));
+      if (water && water(wx)) { X += sw; continue; } // (a stream: drawn with its bridge)
+      g.drawImage(P, tx, 0, sw, ph, X, sc.top - gy, sw, ph);
+      if (gy > 0) { g.fillStyle = sc.pathCol; g.fillRect(X, RH - gy, sw, gy); }
+      X += sw;
+    }
   }
   // A little pixel heart
   const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
@@ -3856,29 +4172,39 @@
     const sh = fx.shakeT > 0 ? fx.shakeAmp * Math.min(1, fx.shakeT / 0.15) : 0;
     if (sh) ctx.translate(Math.round((Math.random() * 2 - 1) * sh), Math.round((Math.random() * 2 - 1) * sh));
     ctx.scale(k, k);
-    drawChaseBackdrop(ctx, c.area, world.weather, c.s, W);
+    drawChaseBackdrop(ctx, c.area, world.weather, c.s, W, c.groundAt, s => c.bridges.some(B => s > B.a + 30 && s < B.b - 30) || c.ponds.some(P => s > P.a && s < P.b));
     const X = x => Math.round(RDOG + x - c.s), Y = y => Math.round(RGY - y);
+    drawChaseTerrain(X, Y, W);
     // obstacles
     for (const o of c.obs) {
       if (o.gone) continue;
       const sx0 = X(o.x);
       if (sx0 > W + 20 || sx0 + o.w < -20) continue;
-      const img = o.kind === 'bench' ? SPRITES.runner.obstacles.bench : chaseSprite(o);
+      if (o.kind === 'bridgeGap' || o.kind === 'pondGap') continue; // (drawn with the bridge / pond)
+      const img = o.kind === 'bench' ? SPRITES.runner.obstacles.bench : chaseSprite(o), base = chaseBase(o), GY = RGY - base;
       if (o.fly) { // knocked flying
         const u = o.fly.t;
-        ctx.save(); ctx.translate(sx0 + o.w / 2 + u * 90, Y(img.height / 2 + u * 120 - u * u * 160)); ctx.rotate(u * 7);
+        ctx.save(); ctx.translate(sx0 + o.w / 2 + u * 90, Y(base + img.height / 2 + u * 120 - u * u * 160)); ctx.rotate(u * 7);
         ctx.globalAlpha = Math.max(0, 1 - u / 1.2); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
         continue;
       }
-      if (o.flat) { ctx.drawImage(img, sx0, RGY - img.height + 3); continue; }
+      if (o.flat) { ctx.drawImage(img, sx0, GY - img.height + 3); continue; }
       if (o.kind === 'soccer' || o.kind === 'tennis' || o.kind === 'beachBall') {
         const lift = o.kind === 'beachBall' ? Math.abs(Math.sin(o.bounce + t * 4.2)) * 22 : 0;
-        ctx.save(); ctx.translate(sx0 + img.width / 2, Y(lift) - img.height / 2 + 1); ctx.rotate(o.rot); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
-        if (lift > 3) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(sx0 + 2, RGY - 1, img.width - 4, 2); }
+        ctx.save(); ctx.translate(sx0 + img.width / 2, Y(base + lift) - img.height / 2 + 1); ctx.rotate(o.rot); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore();
+        if (lift > 3) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(sx0 + 2, GY - 1, img.width - 4, 2); }
         continue;
       }
-      if (o.kind === 'dog') { drawDogCell(ctx, img, sx0 + o.w / 2 - DOG_FOOT_X, RGY - DOG_FOOT_Y + 1, 1); continue; }
-      ctx.drawImage(img, sx0, RGY - img.height + 1);
+      if (o.kind === 'dog') { drawDogCell(ctx, img, sx0 + o.w / 2 - DOG_FOOT_X, GY - DOG_FOOT_Y + 1, 1); continue; }
+      ctx.drawImage(img, sx0, GY - img.height + 1);
+    }
+    // boost snacks: a sparkly bit of cheese
+    for (const b of c.boosts) if (!b.got) {
+      const x = X(b.x); if (x < -20 || x > W + 20) continue;
+      const by = Y(b.y) - 10 + Math.round(Math.sin(t * 6 + b.x) * 2);
+      ctx.fillStyle = `rgba(255,236,120,${0.25 + 0.15 * Math.sin(t * 8)})`; ctx.fillRect(x - 13, by - 3, 26, 26);
+      ctx.drawImage(SPRITES.cheese, x - 10, by);
+      if (Math.floor(t * 6 + b.x) % 3 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 8, by - 2, 2, 2); }
     }
     // bones
     for (const b of c.boneList) if (!b.got) { const x = X(b.x); if (x > -20 && x < W + 20) ctx.drawImage(SPRITES.bone, x - 10, Y(b.y) - 10 + Math.round(Math.sin(t * 5 + b.x) * 2)); }
@@ -3913,9 +4239,12 @@
       drawText(ctx, w.text, at.x, Math.round(at.y - rise), { align: 'center', color: w.colour });
       ctx.globalAlpha = 1;
     }
-    if (c.woof > 0) drawText(ctx, c.phase === 'drop' ? 'WOOF WOOF!' : c.phase === 'run' ? c.woofText : 'WOOF!', RDOG + 22, Math.round(RGY - c.y - body.h - 2), { color: '#ffd84a' });
+    if (c.woof > 0 && !c.bubble) drawText(ctx, c.phase === 'drop' ? 'WOOF WOOF!' : c.phase === 'run' ? c.woofText : 'WOOF!', RDOG + 22, Math.round(RGY - c.y - body.h - 2), { color: '#ffd84a' });
     for (const h of c.hearts) { ctx.globalAlpha = Math.min(1, h.life / 0.5); drawHeart(ctx, h.x, h.y, h.size); }
     ctx.globalAlpha = 1;
+    if (c.bubble) speechBubble(RDOG + 10, RGY - c.y - dogBody(dogId).h - 24, c.bubble.text); // (over the hearts)
+    // speed lines while a boost lasts
+    if (c.boostT > 0) { ctx.fillStyle = 'rgba(255,255,255,0.55)'; for (let i = 0; i < 14; i++) { const ly = (i * 53 + 20) % (RGY - 20), lx = W - ((t * 900 + i * 137) % (W + 80)); ctx.fillRect(Math.round(lx), ly, 26 + (i % 3) * 10, 1); } }
     // weather over everything
     const sc = chaseScenery(c.area, world.weather);
     if (sc.night) { ctx.fillStyle = 'rgba(10,14,48,0.35)'; ctx.fillRect(0, 0, W, RH); }
@@ -3927,20 +4256,104 @@
     ctx.restore();
     renderChaseHUD();
   }
+  // Footbridges over streams (with a gap if a plank's missing) and patches of soft sand
+  function drawChaseTerrain(X, Y, W) {
+    const c = chase, sc = chaseScenery(c.area, world.weather);
+    for (const P of c.soft) {
+      const a = X(P.a), b = X(P.b); if (b < 0 || a > W) continue;
+      ctx.fillStyle = sc.softCol[0];
+      for (let x = a; x < b; x += 2) { const e = Math.min(x - a, b - x); const h = Math.min(12, Math.round(e / 3)); ctx.fillRect(x, RGY - 1, 2, h); }
+      ctx.fillStyle = sc.softCol[1]; for (let x = a + 6; x < b - 6; x += 9) ctx.fillRect(x, RGY + 2 + (x % 7), 3, 1);
+    }
+    for (const P of c.ponds) {
+      const a = X(P.a), b = X(P.b); if (b < -20 || a > W + 20) continue;
+      const wt = sc.top + 4, col = P.kind === 'rock' ? ['#1a5a6e', '#2e8aa0', '#a8e4ee'] : sc.waterCol;
+      ctx.fillStyle = col[0]; ctx.fillRect(a, wt, b - a, RH - wt);
+      ctx.fillStyle = col[1]; ctx.fillRect(a, wt, b - a, 3);
+      ctx.fillStyle = col[2]; for (let x = a + ((t * 24) % 14); x < b - 4; x += 14) ctx.fillRect(Math.round(x), wt + 7 + (Math.round(x) % 11), 5, 1);
+      ctx.fillStyle = P.kind === 'rock' ? '#6a5a48' : '#7a6040'; ctx.fillRect(a - 3, wt, 3, RH - wt); ctx.fillRect(b, wt, 3, RH - wt); // the banks
+      if (P.kind === 'lily') for (let x = P.a + 20; x < P.b - 20; x += 47) { const lx = X(x), ly = wt + 10 + (Math.round(x) % 13); ctx.fillStyle = '#3a8a3a'; ctx.fillRect(lx, ly, 10, 3); ctx.fillStyle = '#5ab05a'; ctx.fillRect(lx + 1, ly, 6, 1); if (Math.round(x) % 3 === 0) { ctx.fillStyle = '#ff9ad0'; ctx.fillRect(lx + 4, ly - 2, 3, 2); } }
+    }
+    for (const S of c.stones) { // flat-topped stepping stones (rocks at the beach)
+      const a = X(S.a), b = X(S.b); if (b < -10 || a > W + 10) continue;
+      const top = Y(S.top), P = c.ponds[0], rock = P && P.kind === 'rock';
+      ctx.fillStyle = rock ? '#4a3c2e' : '#4a4a52'; ctx.fillRect(a, top + 2, b - a, RGY - top + 6);
+      ctx.fillStyle = rock ? '#5a4a3a' : '#5a5a62'; ctx.fillRect(a + 2, top + 6, b - a - 4, RGY - top + 2);
+      ctx.fillStyle = rock ? '#9a8262' : '#9a9aa4'; ctx.fillRect(a + 1, top, b - a - 2, 5); // a chunky, bright top to land on
+      ctx.fillStyle = rock ? '#d2b892' : '#dcdce4'; ctx.fillRect(a + 2, top, b - a - 4, 1); ctx.fillRect(a + 1, top + 1, 1, 3);
+      ctx.fillStyle = rock ? '#6a5640' : '#6a6a74'; ctx.fillRect(a + 1, top + 5, b - a - 2, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(a - 3 + Math.round(Math.sin(t * 3 + S.n) * 2), RGY + 4, b - a + 6, 1); // a ripple round it
+    }
+    for (const B of c.bridges) {
+      const a = X(B.a), b = X(B.b); if (b < -20 || a > W + 20) continue;
+      // the stream underneath, running across the path
+      const wa = a + 30, wb = b - 30, wt = sc.top + 4;
+      ctx.fillStyle = sc.waterCol[0]; ctx.fillRect(wa, wt, wb - wa, RH - wt);
+      ctx.fillStyle = sc.waterCol[1]; ctx.fillRect(wa, wt, wb - wa, 3);
+      ctx.fillStyle = sc.waterCol[2]; for (let x = wa + ((t * 30) % 12); x < wb - 4; x += 12) ctx.fillRect(Math.round(x), RGY + 4 + (Math.round(x) % 9), 5, 1);
+      // the deck, following its arch: posts, planks and a rail
+      for (let wx = B.a; wx < B.b; wx += 2) {
+        if (B.gap && wx >= B.gap.a && wx < B.gap.b) continue;
+        const x = X(wx), y = Y(c.groundAt(wx));
+        ctx.fillStyle = Math.round(wx - B.a) % 8 < 2 ? '#6e4624' : '#9a6a3a'; ctx.fillRect(x, y - 1, 2, 5);
+        ctx.fillStyle = '#4a2e14'; ctx.fillRect(x, y + 4, 2, 3);
+        if (Math.round(wx - B.a) % 24 < 2) { ctx.fillStyle = '#6a4422'; ctx.fillRect(x, y - 16, 2, 16); }
+        ctx.fillStyle = '#7a4e28'; ctx.fillRect(x, y - 16, 2, 2);
+      }
+      if (B.gap) { // broken planks hanging at the edges
+        const ga = X(B.gap.a), gb = X(B.gap.b), ya = Y(c.groundAt(B.gap.a)), yb = Y(c.groundAt(B.gap.b));
+        ctx.fillStyle = '#8a5a30'; ctx.fillRect(ga - 2, ya + 2, 3, 7); ctx.fillRect(gb, yb + 2, 3, 6);
+      }
+      // the banks at each end
+      ctx.fillStyle = '#7a6040'; ctx.fillRect(wa - 4, wt, 4, RH - wt); ctx.fillRect(wb, wt, 4, RH - wt);
+    }
+  }
+  // Each sprint frame's width (from the pixels, remembered): the widest is the dog stretched out, legs
+  // flying, the narrowest is gathered with its legs under it. Used for the jump pose and the stride bounce.
+  const STRIDE = new WeakMap(), LIFT = new WeakMap();
+  function strideOf(frames) {
+    if (STRIDE.has(frames)) return STRIDE.get(frames);
+    const ws = frames.map(f => {
+      try {
+        const d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data;
+        let x0 = f.width, x1 = -1;
+        for (let y = 0; y < f.height; y++) for (let x = 0; x < f.width; x++) if (d[(y * f.width + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+        return x1 - x0;
+      } catch (e) { return -1; }
+    });
+    if (ws.some(w => w < 0)) return null; // (not drawn yet: try again next frame)
+    const lo = Math.min(...ws), hi = Math.max(...ws), out = { widest: ws.indexOf(hi) };
+    // the stride bounce: up to 2 px off the ground on the stretched frames, none on the gathered one
+    frames.forEach((f, i) => LIFT.set(f, hi - lo < 4 ? 0 : Math.round(2 * (ws[i] - lo) / (hi - lo))));
+    STRIDE.set(frames, out);
+    return out;
+  }
+  const strideLift = img => LIFT.get(img) || 0;
+  // The pose held all the way through a jump: Harley and Bobbin's legs-out frame (the user's favourite),
+  // and the most stretched-out frame for everyone else
+  const JUMP_AT = { harley: 0.4, bobbin: 0.4, sparkles: 0.4, dashy: 0.4 }; // (Sparkles and Dashy: the same legs-out frame suits them)
+  function jumpPose(id, frames) {
+    if (JUMP_AT[id] !== undefined) return frames[Math.floor(frames.length * JUMP_AT[id])];
+    const S = strideOf(frames);
+    return frames[S ? S.widest : Math.floor(frames.length * 0.4)];
+  }
   function drawChaseDog() {
     const c = chase, set = dogSheet(dogId).right, body = dogBody(dogId);
-    let anim = 'sprint', fps = Math.max(6, c.v / 9), img;
+    let anim = 'sprint', fps = Math.max(6, c.v / 10.8), img; // (the legs go at the old pace: the run's 20% faster, the dog's stride isn't)
     if (c.phase === 'intro') {
-      anim = c.it < INTRO.spot ? 'sniff' : c.it < INTRO.trot ? 'woof' : c.it < INTRO.grab ? 'run' : c.it < INTRO.grab + 0.8 ? 'woof' : 'idle';
-      fps = anim === 'run' ? 11 : 8;
+      const I = INTRO, u = c.it;
+      anim = u < I.wait ? 'sniff' : u < I.sniff2 ? 'idle' : u < I.pizza ? 'sniff' : u < I.trot ? 'happy' : u < I.grab ? 'run' : u < I.grab + 0.8 ? 'woof' : 'idle';
+      fps = anim === 'run' ? 11 : anim === 'sniff' && u >= I.sniff2 ? 14 : 8;
     } else if (c.phase === 'lost') anim = 'nervous';
     else if (c.phase === 'eat') anim = c.endT < 1.2 ? 'sniff' : 'happy';
     else if (c.phase === 'drop' && c.v < 20 && c.onGround) anim = 'idle';
     const frames = set[anim] || set.idle;
-    if (!c.onGround && anim === 'sprint') img = frames[Math.floor(frames.length * 0.4)]; // legs out, mid-leap
+    if (anim !== 'sprint') fps *= Math.min(1, frames.length / 8); // (a short strip goes round at the same pace as an 8-frame one; a gallop keeps its pace)
+    if (anim === 'sprint') strideOf(frames);
+    if (!c.onGround && anim === 'sprint') img = jumpPose(dogId, frames); // a leap: one frozen, legs-out pose
     else img = frames[Math.floor(t * fps) % frames.length];
     if (c.safe > 0 && Math.floor(t * 14) % 2) return; // blinking: you can't trip again just yet
-    const fx0 = RDOG, fy0 = RGY - c.y + 1;
+    const fx0 = RDOG, fy0 = RGY - c.y + 1 - (c.onGround && anim === 'sprint' ? strideLift(img) : 0); // (bouncing along at a gallop)
     // a shadow on the ground (or the bench)
     const sw = Math.max(10, Math.round(body.w * 0.6 * (1 - Math.min(0.5, (c.y - c.floor) / 120))));
     ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(Math.round(fx0 - sw / 2), RGY - c.floor - 1, sw, 2);
@@ -3951,6 +4364,10 @@
       ctx.restore();
       return;
     }
+    if (c.phase === 'run' && c.v > CHASE_SPEED[difficulty] * 0.95) { // flat out: speed lines streaming off behind
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      for (let k = 0; k < 3; k++) { const ly = Math.round(fy0 - body.h * (0.25 + 0.25 * k)), lx = Math.round(fx0 - body.hw - 10 - ((t * 260 + k * 37) % 40)); ctx.fillRect(lx, ly, 10 + 4 * (k % 2), 1); }
+    }
     if (c.phase === 'trip') img = (set.shake || set.idle)[Math.floor(t * 16) % (set.shake || set.idle).length]; // a dazed shake
     const st = c.stretch / 0.12, sq = c.squash / 0.1;
     const kx = 1 - 0.08 * st + 0.12 * sq, ky = 1 + 0.12 * st - 0.14 * sq;
@@ -3960,7 +4377,7 @@
     const c = chase;
     renderHUD(false); // level name and the clock along the top
     // the chase so far: a track from you to the pizza flag, with the bird on it
-    const x0 = VIEW_W / 2 - 120, y0 = 32, w = 300, u = Math.min(1, c.tauAt(c.s) / CHASE_LEN);
+    const x0 = VIEW_W / 2 - 120, y0 = 32, w = 300, u = Math.min(1, c.tauAt(c.s) / c.len);
     ctx.fillStyle = 'rgba(10,12,20,0.6)'; ctx.fillRect(x0 - 10, y0 - 6, w + 20, 20);
     ctx.fillStyle = '#3a3f52'; ctx.fillRect(x0, y0 + 3, w, 2);
     ctx.fillStyle = '#ffd84a'; ctx.fillRect(x0, y0 + 3, Math.round(w * u), 2);
@@ -3970,7 +4387,7 @@
     const px = 8, py = 34;
     ctx.fillStyle = 'rgba(10,12,20,0.72)'; ctx.fillRect(px - 2, py - 6, 250, 36);
     drawText(ctx, 'TRIPS', px + 6, py + 2, { color: '#cfd3e0' });
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < chaseTrips(); i++) {
       const used = i < c.trips, x = px + 52 + i * 22;
       ctx.fillStyle = used ? '#5a5a6a' : '#ffd84a';
       ctx.fillRect(x, py + 4, 8, 6); ctx.fillRect(x - 3, py, 3, 3); ctx.fillRect(x + 1, py - 2, 3, 3); ctx.fillRect(x + 5, py - 2, 3, 3); ctx.fillRect(x + 9, py, 3, 3);
@@ -3987,7 +4404,7 @@
       }
       drawText(ctx, say('SPACE: SKIP', 'TAP: SKIP'), VIEW_W - 10, VIEW_H - 16, { align: 'right', color: '#8a8fa0' });
     }
-    if (callout) renderCallout();
+    if (callout && state !== 'intro') renderCallout();
   }
 
   // ---- End of a special level: a results card of its own ----
@@ -4004,7 +4421,7 @@
       lines = [`CRASHES ${menace.you}`, board.slice(0, 5).map((b, i) => `${i + 1}. ${b.name} ${b.score}`).join('   '), `THINGS SHAKEN ${menace.shakes}`];
     } else if (world.mode === 'boop') {
       const got = world.found, all = got >= BOOP_GOAL, full = BOOP_TIME[difficulty];
-      stars = !all ? 0 : timeLeft >= full * 0.35 ? 3 : timeLeft >= full * 0.15 ? 2 : 1;
+      stars = !all ? 0 : timeLeft >= 20 ? 3 : timeLeft >= 8 ? 2 : 1;
       title = all ? 'BOOP MASTER!' : world.night ? 'THE GECKOS WIN!' : 'THE LIZARDS WIN!';
       lines = [`BOOPS ${got} / ${BOOP_GOAL}`, all ? `${Math.ceil(timeLeft)}S TO SPARE` : `BOOP ALL ${BOOP_GOAL} BEFORE TIME RUNS OUT`, `BEST COMBO X${Math.min(COMBO_MAX, combo.best)}`];
       if (boop.bites) lines.push(`BITTEN BY A BLUE-TONGUE ${boop.bites} TIME${boop.bites > 1 ? 'S' : ''}`);
@@ -4012,19 +4429,20 @@
     } else if (world.mode === 'kitchen') {
       const K = kitchen, all = world.found >= world.goal;
       stars = !all ? 0 : timeLeft >= KITCHEN_TIME * 0.35 ? 3 : timeLeft >= KITCHEN_TIME * 0.15 ? 2 : 1;
-      title = all ? (K.caught ? 'SNEAKY DOG!' : 'NEVER SEEN!') : 'NO MORE SNACKS!';
-      lines = [`SNAFFLED ${world.found} / ${world.goal}`, all ? `${Math.ceil(timeLeft)}S TO SPARE` : 'GET THEM ALL BEFORE THE COOKING IS DONE', `TOLD OFF ${K.caught} TIME${K.caught === 1 ? '' : 'S'}${K.swept ? `   -   ${K.swept} SWEPT UP` : ''}`];
+      title = all ? (K.caught ? 'SNEAKY DOG!' : 'NEVER SEEN!') : K.out ? 'KICKED OUT!' : 'NO MORE SNACKS!';
+      lines = [`SNAFFLED ${world.found} / ${world.goal}`, all ? `${Math.ceil(timeLeft)}S TO SPARE` : K.out ? `CAUGHT ${KITCHEN_STRIKES} TIMES - SNEAK WHEN THEY WALK, FREEZE WHEN THEY LOOK` : 'GET THEM ALL BEFORE THE COOKING IS DONE', `TOLD OFF ${K.caught} TIME${K.caught === 1 ? '' : 'S'}${K.swept ? `   -   ${K.swept} SWEPT UP` : ''}`];
       if (all) { const bonus = Math.ceil(timeLeft) * 3 + (K.caught ? 0 : 50); score += bonus; lines[1] += `  (+${bonus})`; }
     } else if (world.mode === 'chase') {
       const c = chase;
       stars = !c.won ? 0 : c.trips ? 1 : c.bones >= Math.ceil(c.boneTotal * 0.75) ? 3 : 2;
       title = c.won ? (c.trips ? 'GOT IT BACK!' : 'PIZZA RESCUED!') : 'IT GOT AWAY!';
-      lines = [c.won ? 'THE PIZZA IS YOURS!' : `${c.trips >= 2 ? 'TRIPPED TWICE' : 'OUT'}: TRY AGAIN!`, `TRIPS ${c.trips} / 2   -   BONES ${c.bones} / ${c.boneTotal}`, c.won ? (c.trips ? 'NO TRIPS = 2 STARS. NO TRIPS AND 3/4 OF THE BONES = 3' : c.bones >= Math.ceil(c.boneTotal * 0.75) ? 'A PERFECT RUN!' : 'GRAB 3/4 OF THE BONES FOR 3 STARS') : 'JUMP EARLY FOR THE BENCHES: ONE JUMP UP, ONE JUMP OFF'];
+      lines = [c.won ? 'THE PIZZA IS YOURS!' : `${c.trips >= chaseTrips() ? ['', 'TRIPPED', 'TRIPPED TWICE', 'TRIPPED 3 TIMES'][chaseTrips()] : 'OUT'}: TRY AGAIN!`, `TRIPS ${c.trips} / ${chaseTrips()}   -   BONES ${c.bones} / ${c.boneTotal}`, c.won ? (c.trips ? 'NO TRIPS = 2 STARS. NO TRIPS AND 3/4 OF THE BONES = 3' : c.bones >= Math.ceil(c.boneTotal * 0.75) ? 'A PERFECT RUN!' : 'GRAB 3/4 OF THE BONES FOR 3 STARS') : 'JUMP EARLY FOR THE BENCHES: ONE JUMP UP, ONE JUMP OFF'];
     } else if (world.mode === 'fetch') {
       const f = fetchGame;
       stars = f.you >= 4 ? 3 : f.you >= 3 ? 2 : f.you >= 1 ? 1 : 0;
-      title = f.you > f.them ? 'FETCH CHAMPION!' : f.you === f.them ? "IT'S A DRAW!" : `${f.rival.name} WINS!`;
-      lines = [`BALLS  YOU ${f.you} - ${f.rival.name} ${f.them}`, f.fastest !== null ? `FASTEST FETCH ${f.fastest.toFixed(1)}S` : 'NO FETCHES THIS TIME', `LONGEST THROW ${f.longest} TILES`];
+      const top = f.rivals.slice().sort((a, b) => b.balls - a.balls)[0];
+      title = f.you > top.balls ? 'FETCH CHAMPION!' : f.you === top.balls ? "IT'S A DRAW!" : `${top.name} WINS!`;
+      lines = [`BALLS  YOU ${f.you}  ${f.rivals.map(r => `${r.name} ${r.balls}`).join('  ')}`, f.fastest !== null ? `FASTEST FETCH ${f.fastest.toFixed(1)}S` : 'NO FETCHES THIS TIME', `LONGEST THROW ${f.longest} TILES`];
       const hog = Object.entries(f.hog).sort((x, y) => y[1] - x[1])[0];
       if (hog) lines.push(`BALL HOG: ${PARK_DOG_INFO[hog[0]].name} (${hog[1].toFixed(0)}S WITH IT)`);
     }
@@ -4043,8 +4461,7 @@
   }
 
   // ---- Drawing the special levels ----
-  function drawRivalDog() {
-    const r = world.rivalDog;
+  function drawRivalDog(r = world.rivalDog) {
     if (!r) return;
     const side = r.dir === 'left' || r.dir === 'right';
     let anim = r.moving ? (world.mode === 'menace' || (fetchGame && fetchGame.phase === 'race') ? 'sprint' : 'run') : 'idle';
@@ -4052,18 +4469,31 @@
     const dir = anim === 'happy' ? (r.dir === 'left' ? 'left' : 'right') : r.dir;
     const img = dogFrame(r.id, dir, anim, r.animT);
     ctx.drawImage(shadow(30, 7), sx(r.x - 15), sy(r.y - 4));
-    ctx.drawImage(img, sx(r.x - FX(img)), sy(r.y - FY(img)));
-    if (fetchGame && fetchGame.ball && fetchGame.ball.carrier === 'rival') {
+    ctx.drawImage(img, sx(r.x - FX(img)), sy(r.y - FY(img) - (r.moving ? strideLift(img) : 0)));
+    if (fetchGame && fetchGame.ball && fetchGame.ball.carrier === 'rival' && fetchGame.ball.rivalDog === r) {
       const m = side ? mouthOf(img, r.dir === 'left' ? -1 : 1) : r.dir === 'down' ? mouthOf(img, 0) : null;
       drawBall(sx(r.x - FX(img)) + (m ? m.x : FX(img)), sy(r.y - FY(img)) + (m ? m.y : 30));
     }
   }
+  // A tennis ball: a proper pixel circle (outlined, shaded, with a curved seam), built once per size
+  const BALLS = new Map();
+  function ballImage(r) {
+    if (BALLS.has(r)) return BALLS.get(r);
+    const n = r * 2 + 3, c = (n - 1) / 2, cv = document.createElement('canvas'); cv.width = cv.height = n;
+    const g = cv.getContext('2d'), R = r + 0.6, inside = (x, y) => Math.hypot(x - c, y - c) <= R;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (!inside(x, y)) continue;
+      const edge = !inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1);
+      const dx = (x - c) / r, dy = (y - c) / r, seam = Math.abs(Math.hypot(x - (c - 1.45 * r), y - c) - 1.6 * r) < 0.6;
+      g.fillStyle = edge ? '#3a4a10' : seam ? '#f4f8e8' : dx + dy < -0.7 ? '#e8ff8a' : dx + dy > 0.55 ? '#9cbc22' : '#c8e83a';
+      g.fillRect(x, y, 1, 1);
+    }
+    BALLS.set(r, cv);
+    return cv;
+  }
   function drawBall(x, y, r = 4) {
-    ctx.fillStyle = '#3a4a10'; ctx.fillRect(Math.round(x - r - 1), Math.round(y - r), r * 2 + 2, r * 2);
-    ctx.fillRect(Math.round(x - r), Math.round(y - r - 1), r * 2, r * 2 + 2);
-    ctx.fillStyle = '#c8e83a'; ctx.fillRect(Math.round(x - r), Math.round(y - r), r * 2, r * 2);
-    ctx.fillStyle = '#e8ff8a'; ctx.fillRect(Math.round(x - r + 1), Math.round(y - r + 1), 2, 2);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x - r + 1), Math.round(y), r * 2 - 2, 1); // the seam
+    const img = ballImage(r);
+    ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
   }
   function drawFetchOwner() {
     const f = fetchGame, o = f.owner;
@@ -4172,12 +4602,13 @@
     }
     if (fetchGame) {
       const f = fetchGame, x = VIEW_W - 170, y = touchOn() ? 50 : 22;
-      ctx.fillStyle = 'rgba(10,12,20,0.72)'; ctx.fillRect(x, y, 164, 44);
-      drawText(ctx, `THROW ${Math.min(f.round, FETCH_THROWS)} OF ${FETCH_THROWS}`, x + 8, y + 4, { color: '#ffd84a' });
-      drawText(ctx, `YOU ${f.you}  -  ${f.rival.name} ${f.them}`, x + 8, y + 18, { scale: 1, color: '#ffffff' });
-      if (f.phase === 'race' && f.ball && !f.ball.flying) drawText(ctx, `${Math.max(0, Math.ceil(FETCH_LIMIT - f.timer))}S LEFT`, x + 8, y + 31, { color: '#cfd3e0' });
+      const tally = `YOU ${f.you}  ${f.rivals.map(r => `${r.name} ${r.balls}`).join('  ')}`, bw = Math.max(164, textWidth(tally) + 16), hx = VIEW_W - bw - 6;
+      ctx.fillStyle = 'rgba(10,12,20,0.72)'; ctx.fillRect(hx, y, bw, 44);
+      drawText(ctx, `THROW ${Math.min(f.round, FETCH_THROWS)} OF ${FETCH_THROWS}`, hx + 8, y + 4, { color: '#ffd84a' });
+      drawText(ctx, tally, hx + 8, y + 18, { scale: 1, color: '#ffffff' });
+      if (f.phase === 'race' && f.ball && !f.ball.flying) drawText(ctx, `${Math.max(0, Math.ceil(FETCH_LIMIT - f.timer))}S LEFT`, hx + 8, y + 31, { color: '#cfd3e0' });
       const b = f.ball;
-      if (b && !b.gone && f.phase === 'race' && (b.revealed > 0 || b.carrier) && !(b.carrier === 'you')) edgeArrow(b.x, b.y, '#c8e83a', b.carrier ? f.rival.name : 'BALL');
+      if (b && !b.gone && f.phase === 'race' && (b.revealed > 0 || b.carrier) && !(b.carrier === 'you')) edgeArrow(b.x, b.y, '#c8e83a', b.carrier ? fetchCarrier().name : 'BALL');
       if (b && b.carrier === 'you') edgeArrow(f.owner.x, f.owner.y, '#ffd84a', 'BRING IT BACK!');
     }
     if (beg) {
@@ -4476,8 +4907,9 @@
     // The stars stamp down one at a time
     if (result.thuds < result.stars && stateT >= starTime(result.thuds) + 0.12) { result.thuds++; Sfx.thud(); shake(2, 0.12); }
     if (stateT < 0.6) return;
+    if (stateT > starTime(result.stars) + 0.8 && openDogUnlock('roundOver')) return; // a dog just unlocked: its card first
     const choice = menuInput(resultMenu, resultRects(), i => i !== 1 || result.canContinue);
-    if (choice === 0) { score = levelStartScore; startLevel(); }
+    if (choice === 0) { score = levelStartScore; startLevel(true); }
     else if (choice === 1) { if (level >= LEVEL_COUNT) startEnding('levels'); else { level++; startLevel(); } }
     else if (choice === 2) { select.level = Math.min(unlocked, level + (result.canContinue ? 1 : 0)); leaveToMenu(); }
   }
@@ -4580,8 +5012,8 @@
         else sq = 1 - 0.14 * ease(clamp((T - ENDING_AT.asleep) / 0.8)) + 0.012 * Math.sin((T - ENDING_AT.asleep) * 1.7);
       }
     }
-    const foot = BED.y - 2, top = foot - DOG_FOOT_Y * sq;
-    drawDogCell(ctx, img, Math.round(x - DOG_FOOT_X), top, 1, sq);
+    const foot = BED.y - 2, k = set.right.sleep && img === set.right.sleep[0] ? sleepScale() : 1, top = foot - DOG_FOOT_Y * sq * k;
+    drawDogCell(ctx, img, Math.round(x - DOG_FOOT_X * k), top, k, sq * k);
     for (const zz of endingZ) drawText(ctx, 'Z', BED.x + 18 + zz.t * 6 + Math.sin(zz.t * 3) * 3, foot - 20 - zz.t * 12, { scale: zz.t < 1.2 ? 1 : 2, color: `rgba(220,228,255,${Math.min(1, 3.2 - zz.t)})`, shadow: null });
     // Warm firelight over the room, and the night everywhere else
     ctx.fillStyle = `rgba(10,8,30,${0.25 + 0.2 * (1 - fire)})`; ctx.fillRect(0, 0, 400, 225);
@@ -4604,6 +5036,9 @@
     }
     if (T < 0.8) { ctx.fillStyle = `rgba(0,0,0,${1 - T / 0.8})`; ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
   }
+  // Bean, Whiskey and Merlin's Sprite Fusion sleep frames came out bigger than the dog itself: shrink them to match
+  const SLEEP_SCALE = { bean: 0.76, whiskey: 0.76, merlin: 0.74 };
+  const sleepScale = () => SLEEP_SCALE[dogId] || 1;
   // The tile after level 50 in the level picker: replays the ending once the game's been finished
   function drawBedtimeTile(r, on) {
     const open = gameComplete();
@@ -4616,8 +5051,8 @@
     ctx.restore();
     const bed = SPRITES.furniture.dogBed, set = SPRITES.dogs[dogId].right, img = set.sleep ? set.sleep[0] : set.sniff[set.sniff.length - 1];
     ctx.drawImage(bed, tx + BED.x - 120 - bed.width / 2, ty + BED.y - 104 + 6 - bed.height);
-    const k = set.sleep ? 1 : 0.86;
-    if (open) drawDogCell(ctx, img, tx + BED.x - 120 - DOG_FOOT_X, ty + BED.y - 106 - DOG_FOOT_Y * k, 1, k);
+    const s = set.sleep ? sleepScale() : 1, k = (set.sleep ? 1 : 0.86) * s;
+    if (open) drawDogCell(ctx, img, tx + BED.x - 120 - DOG_FOOT_X * s, ty + BED.y - 106 - DOG_FOOT_Y * k, s, k);
     ctx.fillStyle = 'rgba(10,8,30,0.3)'; ctx.fillRect(tx, ty, LP.thumbW, LP.thumbH);
     if (!open) {
       ctx.fillStyle = 'rgba(8,10,20,0.7)'; ctx.fillRect(tx, ty, LP.thumbW, LP.thumbH);
@@ -4632,52 +5067,36 @@
 
   // ---- First-time pop-ups: the first time you play each kind of game, a card explains it (the game
   // waits until you close it). Reopen it from the pause menu with THIS GAME. ----
+  // The game cards: shown before every level (and the first tug of war / snake fight). Just THE GAME
+  // (what to do) and the CONTROLS, with your dog doing the game's move.
   const GAME_INTROS = {
     snack: { name: 'SNACK HUNT', colour: '#ffd84a', anim: 'sniff',
-      what: ['SNIFF OUT SNACKS AROUND EACH PLACE BEFORE YOUR OWNER COMES TO TAKE YOU HOME.'],
-      goal: ['FIND THE SNACKS BEFORE TIME RUNS OUT. HALF UNLOCKS THE NEXT LEVEL - ALL OF THEM = 3 STARS.'],
-      keys: [['<^v>', 'MOVE'], ['sneak', 'SNEAK'], ['bark', 'BARK'], ['run', 'RUN'], ['sniff', 'SNIFF']],
-      rules: ['SNACKS ADD TIME. EAT THEM WITHIN 3 SECONDS OF EACH OTHER FOR A COMBO.', 'CATS SWIPE (-3 SECONDS). CHEESE AND PIZZA GIVE YOU THE ZOOMIES!'] },
+      game: () => 'SNIFF OUT AS MANY SNACKS AS YOU CAN BEFORE YOUR OWNER COMES TO TAKE YOU HOME. EVERY SNACK ADDS TIME - WATCH OUT FOR CATS!',
+      keys: [['<^v>', 'MOVE'], ['sneak', 'SNEAK'], ['bark', 'BARK'], ['run', 'RUN'], ['sniff', 'SNIFF']] },
     menace: { name: 'MENACE RUN', colour: '#ff5ad8', anim: 'sprint',
-      what: ["30 SECONDS OF ZOOMIES THAT NEVER STOP. CRASH INTO EVERYTHING!"],
-      goal: ['SMASH THE MOST. 10 / 18 / 28 SMASHES = 1 / 2 / 3 STARS (OR COME FIRST WITH 18+).'],
-      keys: [['<^v>', "STEER - YOU'RE ALWAYS RUNNING"]],
-      rules: ['RACE THE OTHER DOGS: THEY USE UP THINGS TO SMASH TOO.', "RUN INTO STICKS AND SHOES TO SHAKE THEM. DON'T ZOOM INTO THE POOL!"] },
+      game: () => '30 SECONDS OF ZOOMIES. SMASH EVERYTHING YOU CAN - SMASH MORE THAN THE OTHER DOG TO WIN!',
+      keys: [['<^v>', 'STEER (YOU NEVER STOP RUNNING)']] },
     fetch: { name: 'FETCH', colour: '#c8e83a', anim: 'happy',
-      what: ['YOUR OWNER SPINS ROUND AND FLINGS THE BALL... ANYWHERE!'],
-      goal: ['BRING THE BALL BACK TO HER FIRST. 5 THROWS: 1 / 3 / 4 BALLS = 1 / 2 / 3 STARS.'],
-      keys: [['<^v>', 'MOVE'], ['run', 'RUN'], ['sniff', 'SNIFF OUT THE BALL']],
-      rules: ['BUMP WHOEVER HAS THE BALL TO STEAL IT. 25 SECONDS A THROW.', 'AT THE DOG PARK, EVERY DOG CHASES IT!'] },
+      game: () => 'YOUR OWNER THROWS THE BALL. GRAB IT AND BRING IT BACK TO HER BEFORE THE OTHER DOGS DO!',
+      keys: [['<^v>', 'MOVE'], ['run', 'RUN'], ['sniff', 'SNIFF']] },
     beg: { name: 'BEG', colour: '#ffb040', anim: 'stand',
-      what: ['LOOK CUTE AND BLUDGE SNACKS FROM PEOPLE.'],
-      goal: ['GET 10 SNACKS BEFORE TIME RUNS OUT. MORE TIME LEFT = MORE STARS.'],
-      keys: [['<^v>', 'MOVE'], ['beg', 'HOLD NEXT TO SOMEONE: BEG'], ['sneak', 'SNEAK']],
-      rules: ['Y = THEY SHARE, X = THEY SAY NO, ? = ASK AGAIN IN A FEW SECONDS.', 'PINCH A LEFT PLATE IF NOBODY SEES - CAUGHT IS -5 SECONDS. SEAGULLS SWOOP!'] },
+      game: () => 'LOOK CUTE AND BEG PEOPLE FOR SNACKS. GET 10 BEFORE TIME RUNS OUT!',
+      keys: [['<^v>', 'MOVE'], ['beg', 'BEG (HOLD BESIDE SOMEONE)'], ['sneak', 'SNEAK']] },
     chase: { name: 'BIRD CHASE', colour: '#5ad0ff', anim: 'sprint',
-      what: ['A BIRD PINCHED YOUR PIZZA! CHASE IT DOWN - YOUR DOG RUNS (AND BARKS) BY ITSELF.'],
-      goal: ['KEEP UP FOR 60 SECONDS AND IT DROPS THE PIZZA. NO TRIPS = 2 STARS, + 3/4 OF THE BONES = 3.'],
-      keys: [['jump', 'JUMP (HOLD FOR A HIGHER ONE)']],
-      rules: ['TRIP ONCE AND YOU FALL BEHIND. TRIP TWICE AND IT GETS AWAY.', 'BENCHES: JUMP UP ONTO THE SEAT, THEN JUMP AGAIN OFF THE END. DOGS AND BALLS COME AT YOU!'] },
+      game: () => `A BIRD PINCHED YOUR PIZZA! YOUR DOG RUNS BY ITSELF - JUMP EVERYTHING IN THE WAY AND KEEP UP FOR ${CHASE_LENS[difficulty]} SECONDS. ${['', 'TRIP ONCE', 'TRIP TWICE', 'TRIP 3 TIMES'][chaseTrips()]} AND IT GETS AWAY!`,
+      keys: [['jump', 'JUMP (HOLD IT TO JUMP HIGHER)']] },
     boop: { name: 'LIZARD BOOP', colour: '#7fe08a', anim: 'sniff',
-      what: ['LIZARDS POP THEIR HEADS UP OUT OF THE HOLES IN THE GARDEN BEDS!'],
-      goal: ['BOOP 15 BEFORE TIME RUNS OUT. MORE TIME LEFT = MORE STARS.'],
-      keys: [['<^v>', 'MOVE: RUN UP TO ONE WHILE IT IS UP TO BOOP IT'], ['run', 'RUN']],
-      rules: ['THEY ONLY STAY UP A COUPLE OF SECONDS. QUICK BOOPS IN A ROW = A COMBO.', 'ON HARD, LOOK OUT FOR BLUE-TONGUES: ONE THAT HISSES (!) BITES. -3 SECONDS.'] },
+      game: () => 'BOOP 15 LIZARDS ON THE NOSE AS THEY POP UP. EVERY BOOP ADDS 3 SECONDS TO THE CLOCK!',
+      keys: [['<^v>', 'MOVE'], ['run', 'RUN']] },
     kitchen: { name: 'KITCHEN', colour: '#ff9a5a', anim: 'slow',
-      what: ["YOUR OWNER'S COOKING, AND FOOD KEEPS ROLLING OFF THE BENCH... BUT YOU'RE MEANT TO STAY ON THE RUG."],
-      goal: ['SNEAK UP AND SNAFFLE THE BITS WHILE THEIR BACK IS TURNED. MORE TIME LEFT = MORE STARS.'],
-      keys: [['<^v>', 'CREEP'], ['run', 'FASTER (BUT NOISY)'], ['sneak', 'SNEAK (QUIETER)']],
-      rules: ['WATCH THE TRAFFIC LIGHT. GREEN (BACK TURNED, HUMMING) = MOVE. AMBER = STOP NOW!', 'RED (WALKING OR LOOKING) = DON\'T MOVE AT ALL. CAUGHT = BACK TO THE RUG.'] },
+      game: () => "SNAFFLE THE FOOD THAT FALLS OFF THE BENCH, BUT BE SNEAKY. MOVE ON GREEN, ONLY SNEAK WHILE THEY WALK, FREEZE WHEN THEY LOOK. CAUGHT 3 TIMES AND YOU'RE OUT!",
+      keys: [['<^v>', 'CREEP'], ['run', 'FASTER (BUT NOISY)'], ['sneak', 'SNEAK']] },
     tug: { name: 'TUG OF WAR', colour: '#ffd84a', anim: 'tug',
-      what: ['ANOTHER DOG WANTS TO PLAY WITH A ROPE!'],
-      goal: ['PULL THE KNOT ALL THE WAY OVER TO YOUR SIDE.'],
-      keys: [['<>', 'TAP LEFT, RIGHT, LEFT, RIGHT... IN TURN']],
-      rules: ['WATCH FOR THE GRRR: TAP FAST TO BRACE AGAINST A YANK!', 'WIN: +75 POINTS AND +5 SECONDS. LOSING COSTS NOTHING.'] },
+      game: () => 'ANOTHER DOG WANTS YOUR ROPE! PULL THE KNOT ALL THE WAY TO YOUR SIDE TO WIN.',
+      keys: [['<>', 'TAP LEFT, RIGHT, LEFT, RIGHT... IN TURN']] },
     snake: { name: 'SNAKE FIGHT', colour: '#ff5a5a', anim: 'shakeSnake',
-      what: ['A SNAKE! (VERY RARE.)'],
-      goal: ['FILL THE BAR BEFORE TIME RUNS OUT.'],
-      keys: [['<>', 'TAP LEFT, RIGHT, LEFT, RIGHT... AS FAST AS YOU CAN']],
-      rules: ["LOSE AND YOU'RE BITTEN: -8 SECONDS AND A LIMP."] },
+      game: () => 'A SNAKE! SHAKE THE NOPE ROPE AS HARD AS YOU CAN BEFORE TIME RUNS OUT OR IT BITES!',
+      keys: [['<>', 'TAP LEFT, RIGHT, LEFT, RIGHT... FAST!']] },
   };
   // The caps to draw for a pop-up's keys: arrows one by one ('<^v>'), or a key's name (e.g. 'run')
   function capsFor(keys) {
@@ -4687,11 +5106,23 @@
   }
   let introFor = null, introReturn = 'playing';
   const introSeen = type => seenIntros.includes(type);
-  function openIntro(type, ret) { introFor = type; introReturn = ret; setState('intro'); }
+  let introNew = false; // the first time this game's come up: the big NEW GAME! reveal
+  function openIntro(type, ret) {
+    introFor = type; introReturn = ret; introNew = !introSeen(type) && ret !== 'paused';
+    setState('intro');
+    if (introNew) { Sfx.golden(); introConfetti = []; }
+  }
+  let introConfetti = [];
   // Shows the pop-up if this kind of game hasn't been introduced yet
   function maybeIntro(type, ret) { if (!introSeen(type)) openIntro(type, ret); }
   function updateIntro() {
-    if (stateT > 0.35 && (hit('Enter', 'Escape') || mouse.clicked)) {
+    if (introNew) { // confetti, and a pop when the name has landed
+      const n = GAME_INTROS[introFor].name.length, landed = 0.45 + n * 0.05;
+      if (stateT - 1 / 60 < landed && stateT >= landed) { Sfx.pickup(6); shake(3, 0.2); for (let i = 0; i < 60; i++) introConfetti.push({ x: VIEW_W / 2 + (Math.random() - 0.5) * 300, y: 90, vx: (Math.random() - 0.5) * 420, vy: -120 - Math.random() * 260, r: Math.random() * 6, c: pick([GAME_INTROS[introFor].colour, '#ffffff', '#ffd84a', '#ff9ad0']), heart: Math.random() < 0.2 }); }
+      for (const p of introConfetti) { p.vy += 420 / 60; p.vx *= 0.99; p.x += p.vx / 60; p.y += p.vy / 60; p.r += 0.2; }
+      introConfetti = introConfetti.filter(p => p.y < VIEW_H + 20);
+    }
+    if (stateT > (introNew ? 1.5 : 0.35) && (hit('Enter', 'Escape') || mouse.clicked)) {
       if (!introSeen(introFor)) { seenIntros.push(introFor); store.set(KEYS.seen, JSON.stringify(seenIntros)); }
       Sfx.menu();
       const back = introReturn;
@@ -4699,37 +5130,54 @@
     }
   }
   function renderIntro() {
-    const g = GAME_INTROS[introFor];
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    const H = 330, { x, y } = panel(600, H, 56), L = x + 26;
-    drawText(ctx, introReturn === 'paused' ? 'THIS GAME' : 'NEW GAME!', L, y + 16, { scale: 2, color: '#ffffff' });
-    drawText(ctx, g.name, L, y + 38, { scale: 4, color: g.colour });
-    // your dog doing the game's move
-    const set = SPRITES.dogs[dogId].right, frames = set[g.anim] || set.run, img = frames[Math.floor(t * 12) % frames.length];
-    drawDogCell(ctx, img, x + 600 - 130, y + 2, 1.6);
+    const g = GAME_INTROS[introFor], T = stateT, NEW = introNew;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // THE GAME, wrapped to the card at double size
+    const words = g.game().split(' ').reduce((a, w) => { if (w === '-' && a.length) a[a.length - 1] += ' -'; else a.push(w); return a; }, []), lines = []; // (a dash stays with the word before it)
+    for (const w of words) { const l = lines.length ? lines[lines.length - 1] + ' ' + w : w; if (lines.length && textWidth(l) * 2 <= 540) lines[lines.length - 1] = l; else lines.push(w); }
+    const H = 214 + lines.length * 22, pop = NEW ? Math.min(1, T / 0.35) : 1;
+    const sc = NEW ? (pop < 1 ? 0.6 + 0.5 * Math.sin(pop * Math.PI * 0.62) : 1) : 1; // pops in with a little bounce
+    ctx.save(); ctx.translate(VIEW_W / 2, VIEW_H / 2); ctx.scale(sc, sc); ctx.translate(-VIEW_W / 2, -VIEW_H / 2);
+    const { x, y } = panel(600, H, (VIEW_H - H) / 2), L = x + 26;
+    if (NEW) {
+      if (T > 0.2) drawText(ctx, 'NEW GAME!', L, y + 16, { scale: 2, color: Math.floor(T * 8) % 2 ? '#ffffff' : g.colour });
+      const n = g.name.length; let lx = L;
+      for (let i = 0; i < n; i++) { // the name slams in, letter by letter
+        const u = (T - 0.45 - i * 0.05) / 0.12, ch = g.name[i];
+        if (u > 0) drawText(ctx, ch, lx, y + 38 - Math.round(Math.max(0, 1 - u) * 26), { scale: 4, color: g.colour });
+        lx += textWidth(ch) * 4;
+      }
+    } else {
+      drawText(ctx, introReturn === 'paused' ? 'THIS GAME' : 'HOW TO PLAY', L, y + 16, { scale: 2, color: '#ffffff' });
+      drawText(ctx, g.name, L, y + 38, { scale: 4, color: g.colour });
+    }
+    // your dog doing the game's move (in its raincoat if it's raining)
+    const set = dogSheet(dogId).right, frames = set[g.anim] || set.run, img = frames[Math.floor(t * 12) % frames.length];
+    const big = dogInfo().big;
+    drawDogCell(ctx, img, x + 600 - (big ? 120 : 130), y + (big ? 10 : 2), big ? 1.05 : 1.6);
     if (introFor === 'fetch') drawBall(x + 600 - 52, y + 44 - Math.round(Math.abs(Math.sin(t * 5)) * 16));
-    let yy = y + 86;
-    const section = (title, lines) => {
-      drawText(ctx, title, L, yy, { color: g.colour });
-      yy += 13;
-      for (const line of lines) { drawText(ctx, line, L, yy); yy += 12; }
-      yy += 9;
-    };
-    section('WHAT IT IS', g.what);
-    section('THE GOAL', g.goal);
-    drawText(ctx, 'CONTROLS', L, yy, { color: g.colour });
-    yy += 15;
+    let yy = y + 88;
+    drawText(ctx, 'THE GAME', L, yy, { color: g.colour }); yy += 14;
+    for (const line of lines) { drawText(ctx, line, L, yy, { scale: 2 }); yy += 22; }
+    yy += 8;
+    drawText(ctx, 'CONTROLS', L, yy, { color: g.colour }); yy += 15;
     let kx = L;
     for (const [keys, label] of g.keys) {
       for (const k of capsFor(keys)) kx += drawKeyCap(kx, yy, k) + 3;
       drawText(ctx, label, kx + 4, yy + 6, { color: '#ffffff' });
       kx += textWidth(label) + 26;
     }
-    yy += 32;
-    section('RULES', g.rules);
-    const by = y + H - 40, on = Math.floor(t * 2) % 2;
-    ctx.fillStyle = on ? '#ffd84a' : '#e0b830'; ctx.fillRect(VIEW_W / 2 - 80, by, 160, 26);
-    drawText(ctx, "LET'S GO!", VIEW_W / 2, by + 6, { scale: 2, align: 'center', color: '#2a2230', shadow: null });
+    const ready = !NEW || T > 1.5, by = y + H - 40, on = Math.floor(t * 2) % 2;
+    if (ready) {
+      ctx.fillStyle = on ? '#ffd84a' : '#e0b830'; ctx.fillRect(VIEW_W / 2 - 80, by, 160, 26);
+      drawText(ctx, "LET'S GO!", VIEW_W / 2, by + 6, { scale: 2, align: 'center', color: '#2a2230', shadow: null });
+    }
+    ctx.restore();
+    // confetti and hearts for a new game
+    for (const p of introConfetti) {
+      if (p.heart) { drawHeart(ctx, p.x, p.y, 2); continue; }
+      ctx.fillStyle = p.c; const w = Math.max(1, Math.round(Math.abs(Math.cos(p.r)) * 4)); ctx.fillRect(Math.round(p.x), Math.round(p.y), w, 3);
+    }
   }
 
   // ---- Pause menu ----
@@ -4745,7 +5193,7 @@
     if (hit('Escape', 'KeyP')) { setState('playing'); return; }
     const choice = menuInput(pauseMenu, pauseRects());
     if (choice === 0) setState('playing');
-    else if (choice === 1) { score = levelStartScore; startLevel(); }
+    else if (choice === 1) { score = levelStartScore; startLevel(true); }
     else if (choice === 2) openIntro(world.mode || 'snack', 'paused');
     else if (choice === 3) { howtoReturn = 'paused'; howtoPage = 0; setState('howto'); }
     else if (choice === 4) openOptions('paused');
@@ -4762,14 +5210,61 @@
   const titleRects = () => titleItems().map((_, i) => ({ x: VIEW_W / 2 - 160, y: 314 - Math.max(0, titleItems().length - 5) * 8 + i * 20, w: 320, h: 18 }));
   let titleConfirm = false;
   // A fresh quest: everything you've earned goes (options, your dog and difficulty stay)
+  // ---- "NEW DOG UNLOCKED!": the dog's card goes from greyed out and padlocked to full colour ----
+  const unlockCard = { id: null, ret: 'title', t: 0 };
+  function openDogUnlock(ret) {
+    const id = pendingDogUnlocks()[0];
+    if (!id) return false;
+    Object.assign(unlockCard, { id, ret, t: 0, done: false });
+    unlockCard.stateT = stateT;
+    state = 'dogUnlock'; // (not setState: the screen underneath keeps its own timer)
+    Sfx.golden();
+    return true;
+  }
+  function updateDogUnlock(dt) {
+    const u = unlockCard, before = u.t;
+    u.t += dt;
+    if (before < 0.9 && u.t >= 0.9) { Sfx.pickup(6); shake(3, 0.2); }
+    if (before < 1.9 && u.t >= 1.9) { Sfx.bark(); callout = null; }
+    if (u.t > 2.2 && (hit('Enter', 'Space', 'Escape') || mouse.clicked)) {
+      dogsSeen.push(u.id); store.set(DOGS_SEEN_KEY, JSON.stringify(dogsSeen));
+      Sfx.menu();
+      if (!openDogUnlock(u.ret)) { state = u.ret; stateT = u.stateT; }
+    }
+  }
+  function renderDogUnlock() {
+    const u = unlockCard, id = u.id, T = u.t;
+    ctx.fillStyle = 'rgba(4,6,14,0.86)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    const pop = Math.min(1, T / 0.25), wob = T < 0.25 ? 0 : Math.max(0, 1 - (T - 0.25) / 0.3) * Math.sin(T * 40) * 0.05;
+    drawText(ctx, 'NEW DOG UNLOCKED!', VIEW_W / 2, 28, { scale: 4, align: 'center', rainbow: true, color: '#ffd84a', shadow: '#2a1040' });
+    // the card: padlock pops off at 0.9s, colour sweeps in 1.1-1.9s
+    const w = 240, h = 230, r = { x: Math.round(VIEW_W / 2 - w / 2), y: 86, w, h };
+    ctx.save(); ctx.translate(VIEW_W / 2, r.y + h / 2); ctx.scale(pop * (1 + wob), pop * (1 + wob)); ctx.translate(-VIEW_W / 2, -(r.y + h / 2));
+    const lockOff = Math.max(0, Math.min(1, (T - 0.9) / 0.4)), colour = Math.max(0, Math.min(1, (T - 1.1) / 0.8));
+    // a glow behind once it's coloured in
+    if (colour > 0) { ctx.fillStyle = `rgba(255,216,74,${0.25 * colour + 0.1 * Math.sin(T * 6) * colour})`; ctx.fillRect(r.x - 10, r.y - 10, w + 20, h + 20); }
+    ctx.fillStyle = '#10121c'; ctx.fillRect(r.x, r.y, w, h);
+    drawLockedDogCard(id, r, true, 0, colour, lockOff);
+    ctx.restore();
+    // hearts and sparkles once it's yours
+    if (T > 1.9) for (let i = 0; i < 14; i++) {
+      const a = i * 2.4 + T * 0.7, rr = 130 + ((i * 37 + T * 60) % 60);
+      const hx = VIEW_W / 2 + Math.cos(a) * rr, hy = r.y + h / 2 + Math.sin(a) * rr * 0.75 - ((T * 30 + i * 13) % 30);
+      if (i % 2) drawHeart(ctx, hx, hy, 2); else { ctx.fillStyle = '#fff3a0'; ctx.fillRect(Math.round(hx), Math.round(hy), 3, 3); ctx.fillRect(Math.round(hx) - 2, Math.round(hy) + 1, 7, 1); }
+    }
+    if (T > 1.9) drawText(ctx, `${DOGS[id].name} JOINS THE PACK!`, VIEW_W / 2, r.y + h + 18, { scale: 3, align: 'center', color: '#ffffff', shadow: '#2a1040' });
+    if (T > 2.2) drawText(ctx, say('ENTER: CARRY ON', 'TAP TO CARRY ON'), VIEW_W / 2, VIEW_H - 22, { align: 'center', color: Math.floor(T * 2) % 2 ? '#ffd84a' : '#cfd3e0' });
+  }
   function beginNewQuest() {
-    unlocked = 1; levelStats = {}; best = 0; seenIntros = [];
-    store.set(KEYS.unlocked, '1'); store.set(KEYS.levels, '{}'); store.set(KEYS.best, '0');
+    unlocked = 1; levelStats = {}; best = 0; seenIntros = []; dogsSeen = [];
+    store.set(KEYS.unlocked, '1'); store.set(KEYS.levels, '{}'); store.set(KEYS.best, '0'); store.set(DOGS_SEEN_KEY, '[]');
+    if (!dogUnlocked(dogId)) { dogId = DOG_ORDER[0]; select.dog = 0; }
     store.set(KEYS.complete, ''); store.set(KEYS.seen, '[]');
     select.level = 1; select.row = 0;
     setState('select');
   }
   function updateTitle() {
+    if (stateT > 0.5 && !titleConfirm && openDogUnlock('title')) return;
     if (titleConfirm) {
       if (hit('Enter', 'KeyY') || mouse.clicked) { titleConfirm = false; Sfx.menu(); beginNewQuest(); }
       else if (hit('Escape', 'KeyN')) { titleConfirm = false; Sfx.menu(); }
@@ -4966,8 +5461,9 @@
       const thumb = THUMBS.get(lvl), tx = r.x + 6, ty = r.y + 6;
       if (thumb) ctx.drawImage(thumb, tx, ty);
       else { ctx.fillStyle = '#20242e'; ctx.fillRect(tx, ty, LP.thumbW, LP.thumbH); drawText(ctx, '...', tx + LP.thumbW / 2, ty + 36, { align: 'center', color: '#6a6a7a' }); }
-      if (info.mode) { // a badge for the special levels
-        const label = { menace: 'MENACE!', fetch: 'FETCH!', beg: 'BEG!', chase: 'CHASE!', boop: 'BOOP!', kitchen: 'KITCHEN!' }[info.mode], col = { menace: '#ff5ad8', fetch: '#c8e83a', beg: '#ffb040', chase: '#5ad0ff', boop: '#7fe08a', kitchen: '#ff9a5a' }[info.mode];
+      { // a badge saying what kind of level it is
+        const mode = info.mode || 'schmoop';
+        const label = { schmoop: 'SCHMOOP!', menace: 'MENACE!', fetch: 'FETCH!', beg: 'BEG!', chase: 'CHASE!', boop: 'BOOP!', kitchen: 'KITCHEN!' }[mode], col = { schmoop: '#ffd84a', menace: '#ff5ad8', fetch: '#c8e83a', beg: '#ffb040', chase: '#5ad0ff', boop: '#7fe08a', kitchen: '#ff9a5a' }[mode];
         const w = textWidth(label) + 8;
         ctx.fillStyle = '#1a1420'; ctx.fillRect(tx + LP.thumbW - w - 3, ty + 3, w + 2, 13);
         ctx.fillStyle = col; ctx.fillRect(tx + LP.thumbW - w - 2, ty + 4, w, 11);
@@ -5012,10 +5508,17 @@
       else select.level = Math.max(1, Math.min(unlocked, select.level + step));
       Sfx.menu();
     }
-    let go = stateT > 0.2 && hit('Enter', 'Space');
+    // Choosing a dog moves you on to the difficulty (a locked one just shakes); Enter on the other rows starts
+    const pickDog = i => {
+      select.dog = i;
+      if (!dogUnlocked(DOG_ORDER[i])) { select.lockShake = 0.4; select.row = 0; Sfx.thud(); return; }
+      select.row = 1; select.flash = 0.5; Sfx.pickup(3);
+    };
+    let go = false;
+    if (stateT > 0.2 && hit('Enter', 'Space')) { if (select.row === 0) pickDog(select.dog); else go = true; }
     if (mouse.clicked) {
       const i = cardRects().findIndex(r => r && inRect(r, mouse.x, mouse.y));
-      if (i >= 0) { go = i === select.dog; select.dog = i; select.row = 0; Sfx.menu(); }
+      if (i >= 0) pickDog(i);
       const arrow = DOG_ORDER.length > 3 && selectArrowRects().find(r => inRect(r, mouse.x, mouse.y));
       if (arrow) { select.dog = (select.dog + DOG_ORDER.length + arrow.step) % DOG_ORDER.length; select.row = 0; Sfx.menu(); }
       // the difficulty and level rows: the left half steps down, the right half up
@@ -5029,6 +5532,7 @@
       }
       if (touchOn() && inRect(selectStartRect, mouse.x, mouse.y)) go = true;
     }
+    if (go && !dogUnlocked(DOG_ORDER[select.dog])) { go = false; select.row = 0; select.lockShake = 0.4; Sfx.thud(); }
     if (go) {
       dogId = DOG_ORDER[select.dog];
       difficulty = DIFFICULTY_ORDER[select.diff];
@@ -5089,6 +5593,13 @@
   function render() {
     ctx.setTransform(layout.res, 0, 0, layout.res, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    if (state === 'dogUnlock') { // the screen underneath, then the card over it
+      state = unlockCard.ret;
+      try { render(); } finally { state = 'dogUnlock'; }
+      ctx.setTransform(layout.res, 0, 0, layout.res, 0, 0);
+      renderDogUnlock();
+      return;
+    }
     if (state === 'title') { renderTitle(); return; }
     if (state === 'select') { renderSelect(); return; }
     if (state === 'levels') { renderLevels(); return; }
@@ -5117,7 +5628,7 @@
     VIEW_W = Math.ceil(w / Z); VIEW_H = Math.ceil(h / Z);
     // (Lizard Boop: keep both beds in view, drifting a little towards the dog)
     const fc = world.holes ? world.holes.reduce((a, h) => ({ x: a.x + h.x / world.holes.length, y: a.y + h.y / world.holes.length }), { x: 0, y: 0 }) : null;
-    const fx_ = fc ? fc.x + (dog.x - fc.x) * 0.3 : dog.x, fy_ = fc ? fc.y - 8 + (dog.y - fc.y) * 0.25 : dog.y - 20;
+    const fx_ = fc ? fc.x + (dog.x - fc.x) * 0.3 : dog.x, fy_ = fc ? fc.y + 16 + (dog.y - fc.y) * 0.08 : dog.y - 20; // (a little low, so the beds clear the panel at the bottom)
     cam.x = Math.round(Math.max(0, Math.min(world.pxW - VIEW_W, fx_ - VIEW_W / 2)));
     cam.y = Math.round(Math.max(0, Math.min(world.pxH - VIEW_H, fy_ - VIEW_H / 2)));
     const zc = { x: cam.x, y: cam.y };
@@ -5150,7 +5661,7 @@
     if (!['paused', 'roundOver', 'intro'].includes(state)) renderHUD(state !== 'snake' && state !== 'tug');
     if (state === 'playing' && kitchen) renderKitchenOverlay();
     if (state === 'playing' && banner > 0) renderBanner();
-    if (callout) renderCallout();
+    if (callout && state !== 'intro') renderCallout();
     if (fx.iris > 0) renderIris();
   }
 
@@ -5184,7 +5695,11 @@
     const set = dogSheet(id)[dir];
     // Front and back views only have idle and walk frames, so other moving animations walk
     const frames = set[anim] || (['sprint', 'slow'].includes(anim) ? set.run : set.idle);
-    return frames[Math.floor(Math.abs(animT)) % frames.length];
+    // (a short walking strip goes round at the same pace as an 8-frame one, so the legs don't strobe)
+    // (a gallop keeps its pace, however few frames: slowed down it looks like a trot)
+    const k = ['run', 'slow', 'sniff'].includes(anim) ? Math.min(1, frames.length / 8) : 1;
+    if (anim === 'sprint') strideOf(frames);
+    return frames[Math.floor(Math.abs(animT) * k) % frames.length];
   }
 
   function currentDogImage() {
@@ -5264,7 +5779,7 @@
     if (dog.stun > 0 && state === 'playing' && Math.floor(t * 16) % 2) return;
     ctx.globalAlpha = alpha;
     const frame = currentDogImage(), img = dog.mudCoat > 0 ? muddy(frame, Math.min(1, dog.mudCoat / 3)) : frame;
-    dog.drawnAt = { img: frame, x: sx(dog.x - FX(frame)) + shiver, y: sy(dog.y - FY(frame) + hop) }; // for the carried stick
+    dog.drawnAt = { img: frame, x: sx(dog.x - FX(frame)) + shiver, y: sy(dog.y - FY(frame) + hop - (dog.moving ? strideLift(frame) : 0)) }; // for the carried stick
     ctx.drawImage(img, dog.drawnAt.x, dog.drawnAt.y);
     ctx.globalAlpha = 1;
     if (dog.beeSlowT > 0) { // stung: a sore red lump, and dizzy stars going round its head
@@ -5495,7 +6010,7 @@
       // Overhead things (arches, the clothesline) are drawn over a dog walking underneath them
       scene.push({ y: f.overhead ? foot + 18 : foot - 2, draw: () => {
         const wob = o.kind === 'bedOwner' && world.stirT > 0 ? Math.round(Math.sin(t * 30) * 2) : 0; // tossing and turning
-        drawProp(img, x + wob, y, foot);
+        drawProp(o.kind === 'bedOwner' ? bedOwnerFor(img) : img, x + wob, y, foot);
         if (o.kind === 'tvUnit') drawTvScreen(o, x, y);
         if (o.messy) drawMessyBed(o, x, y);
         if (o.kind === 'fountain') drawFountainWater(cx, foot);
@@ -5541,7 +6056,8 @@
     scene.push({ y: dogY, draw: () => { if (dog.dir === 'up') drawCarry(); drawDog(); if (dog.dir !== 'up') drawCarry(); } });
     for (const d of world.ducks || []) scene.push({ y: d.y, draw: () => drawDuck(d) });
     if (owner) scene.push({ y: owner.y, draw: drawOwner });
-    if (world.rivalDog) scene.push({ y: world.rivalDog.y, draw: drawRivalDog });
+    if (world.rivalDog) scene.push({ y: world.rivalDog.y, draw: () => drawRivalDog() });
+    if (fetchGame) for (const r of fetchGame.rivals) scene.push({ y: r.y, draw: () => drawRivalDog(r) });
     if (fetchGame) { scene.push({ y: fetchGame.owner.y, draw: drawFetchOwner }); if (fetchGame.ball) scene.push({ y: fetchGame.ball.y, draw: drawFetchBall }); }
     for (const p of world.beachPeople || []) if (p.kind !== 'sun') scene.push({ y: p.y - (p.kind === 'swim' ? 0 : 4), draw: () => drawBeachPerson(p) });
     if (beg) {
@@ -5610,6 +6126,7 @@
       if (owner.phase === 'call' || owner.phase === 'fetch') speechBubble(sx(owner.x), sy(owner.y - 108), owner.woken ? `BACK TO BED, ${dogInfo().name}!` : owner.early ? `GOOD DOG, ${dogInfo().name}!` : `${dogInfo().name}!`);
     }
 
+    if (dog.say && state === 'playing') speechBubble(sx(dog.x), sy(dog.y - (dogInfo().big ? 96 : 66)), dog.say.text);
     // Harley hears danger coming: warning bubbles over nearby cats, critters, birds and bees
     if (anxious() && state === 'playing') {
       for (const cat of world.cats) if (!cat.asleep && dist(cat, dog) < WARN_RADIUS) iconBubble(sx(cat.x), sy(cat.y - 28), '!', '#ff7a2a');
@@ -5880,7 +6397,7 @@
       for (const f of [...(world.hoverers || []), ...flyers]) if (f.colour === 'firefly') hole(sx(f.x), sy(f.y - f.alt), 22, 0.55);
       for (const tr of world.treats) if (!tr.collected && tr.revealed > 0) hole(sx(tr.x), sy(tr.y), 26, 0.8);
       // Special levels at night: the other dogs, the owner, and a sniffed-out ball show up
-      for (const r of [world.rivalDog, ...(menace || fetchGame ? world.parkDogs || [] : [])]) if (r) hole(sx(r.x), sy(r.y - 16), 44, 0.4);
+      for (const r of [world.rivalDog, ...(fetchGame ? fetchGame.rivals : []), ...(menace || fetchGame ? world.parkDogs || [] : [])]) if (r) hole(sx(r.x), sy(r.y - 16), 44, 0.4);
       if (fetchGame) {
         hole(sx(fetchGame.owner.x), sy(fetchGame.owner.y - 30), 80, 0.7);
         const b = fetchGame.ball;
@@ -5976,6 +6493,7 @@
       ctx.fillStyle = '#ff3a3a'; for (let k = 0; k < 8; k++) { ctx.fillRect(VIEW_W / 2 + 45 + k * 2, 3 + k * 2, 2, 2); ctx.fillRect(VIEW_W / 2 + 59 - k * 2, 3 + k * 2, 2, 2); }
     }
     drawText(ctx, clock, VIEW_W / 2, 5, { align: 'center', scale: 2, color: urgent && Math.floor(t * 4) % 2 ? '#ff5a5a' : urgent ? '#ffb3b3' : '#ffffff' });
+    if (boop && boop.bonusT > 0) drawText(ctx, `+${BOOP_BONUS} SEC`, VIEW_W / 2 + 46, 6 - Math.round((0.8 - boop.bonusT) * 12), { scale: 2, color: '#7fe08a' }); // a boop's extra time
 
     if (!roundPanel) return; // the mini-games use the bottom of the screen
     // The round panel, bottom-left: snack counter, score, RUN and SNIFF. On a phone your left thumb
@@ -5995,7 +6513,7 @@
     const counter = menace ? `${menace.you} SMASHED` : fetchGame ? `${fetchGame.you} - ${fetchGame.them}` : `${found} / ${world.goal}`;
     const done = !menace && !fetchGame && left <= 0, close = !menace && !fetchGame && left > 0 && left <= 2;
     drawText(ctx, counter, px + 42, py + 8 - bounce, { scale: menace ? 2 : 3, color: done || close ? '#7fe08a' : hud.pop > 0 ? '#ffd84a' : '#ffffff' });
-    const sub = kitchen ? (done ? 'ALL SNAFFLED!' : left === 1 ? 'ONE MORE BIT!' : `SNAFFLED - ${left} TO GO`) : boop ? (done ? 'ALL BOOPED!' : left === 1 ? 'ONE MORE BOOP!' : `BOOPED - ${left} TO GO`) : menace ? 'CRASH INTO EVERYTHING!' : fetchGame ? `BALLS: YOU - ${fetchGame.rival.name}` : done ? 'ALL FOUND!' : left === 1 ? 'LAST ONE!' : beg ? `SNACKS BEGGED - ${left} TO GO` : world.area === 'garden' ? `PICKED - ${left} TO GO` : `${left} TO GO`;
+    const sub = kitchen ? (done ? 'ALL SNAFFLED!' : left === 1 ? 'ONE MORE BIT!' : `SNAFFLED - ${left} TO GO`) : boop ? (done ? 'ALL BOOPED!' : left === 1 ? 'ONE MORE BOOP!' : `BOOPED - ${left} TO GO`) : menace ? 'CRASH INTO EVERYTHING!' : fetchGame ? `BALLS: YOU - ${fetchGame.you}` : done ? 'ALL FOUND!' : left === 1 ? 'LAST ONE!' : beg ? `SNACKS BEGGED - ${left} TO GO` : world.area === 'garden' ? `PICKED - ${left} TO GO` : `${left} TO GO`;
     drawText(ctx, sub, px + 42, py + 33, { color: done || close ? '#7fe08a' : '#cfd3e0' });
     if (hud.bonus > 0 && Math.floor(t * 8) % 2) drawText(ctx, 'BONUS!', px + 46 + textWidth(counter, 3), py + 12, { color: '#ffd84a' });
     drawText(ctx, 'SCORE', px + pw - 10, py + 8, { align: 'right', color: '#cfd3e0' });
@@ -6225,7 +6743,7 @@
     ctx.globalAlpha = Math.min(1, banner * 2);
     drawText(ctx, 'LEVEL ' + level, VIEW_W / 2, 90, { scale: 4, align: 'center', color: '#ffd84a', shadow: '#5a2a08' });
     drawText(ctx, world.name, VIEW_W / 2, 126, { scale: 2, align: 'center' });
-    const goal = menace ? `SMASH ${MENACE_STARS[0]}+ THINGS IN ${MENACE_TIME} SECONDS!` : fetchGame ? `${FETCH_THROWS} THROWS - BRING THE BALL BACK BEFORE ${fetchGame.rival.name}!` : beg ? `BLUDGE ${world.goal} SNACKS BEFORE TIME RUNS OUT!` : world.area === 'garden' ? `PICK ${world.goal} SNACKS BEFORE THEY ROT!` : `FIND ${world.goal} SNACKS!`;
+    const goal = menace ? `SMASH ${MENACE_STARS[0]}+ THINGS IN ${MENACE_TIME} SECONDS!` : fetchGame ? `${FETCH_THROWS} THROWS - BRING THE BALL BACK BEFORE THE OTHER DOGS!` : beg ? `BLUDGE ${world.goal} SNACKS BEFORE TIME RUNS OUT!` : world.area === 'garden' ? `PICK ${world.goal} SNACKS BEFORE THEY ROT!` : `FIND ${world.goal} SNACKS!`;
     drawText(ctx, goal, VIEW_W / 2, 148, { align: 'center' });
     const tips = {
       dogpark: "OTHER DOGS WANT TO PLAY - AND THEY'LL PINCH YOUR SNACKS!", beach: 'DIG IN SAND MOUNDS AND SMASH SANDCASTLES! MIND THE WAVES',
@@ -6371,12 +6889,67 @@
   const IOS_TAB = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
     !navigator.standalone && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
 
+  // A dog's card text: name above (drawn by the caller), then its trait and the good and bad of it
+  function drawDogCardText(d, cx, y) {
+    drawText(ctx, d.traitName, cx, y + 150, { scale: 2, align: 'center', color: d.traitColour || '#ff9ab5' });
+    d.traitLines.forEach((line, j) => drawText(ctx, line, cx, y + 170 + j * 12, { align: 'center', color: line[0] === '+' ? '#7fe08a' : '#ff9a7a' }));
+  }
+  // Grey versions of the dogs, for locked cards
+  const GREY = new Map();
+  function greyOf(img) {
+    if (GREY.has(img)) return GREY.get(img);
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    try {
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) { const v = Math.round((p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) * 0.55 + 30); p[i] = p[i + 1] = p[i + 2] = v; }
+      g.putImageData(d, 0, 0);
+    } catch (e) { /* (tainted: leave it) */ }
+    GREY.set(img, c);
+    return c;
+  }
+  // A locked dog's card: greyed out, a padlock, and what it takes to earn them. colour (0-1) sweeps
+  // the colour back in from the left (the unlock card's animation)
+  function drawLockedDogCard(id, r, on, dx = 0, colour = 0, lockOff = 0) {
+    const d = DOGS[id], x = r.x + dx, k = 1.6, cx = x + r.w / 2;
+    ctx.fillStyle = 'rgba(8,10,20,0.75)'; ctx.fillRect(x, r.y, r.w, r.h);
+    ctx.fillStyle = on ? (colour > 0 ? '#ffd84a' : '#8a8a9a') : '#454a5a';
+    const b = on ? 3 : 1;
+    ctx.fillRect(x, r.y, r.w, b); ctx.fillRect(x, r.y + r.h - b, r.w, b); ctx.fillRect(x, r.y, b, r.h); ctx.fillRect(x + r.w - b, r.y, b, r.h);
+    const live = colour >= 1 ? cycleFrame(SPRITES.dogs[id].right.happy, 8) : SPRITES.dogs[id].right.idle[0];
+    const gx = x + r.w / 2 - DOG_FOOT_X * k, gy = r.y + 114 - DOG_FOOT_Y * k;
+    drawDogCell(ctx, colour >= 1 ? live : greyOf(live), gx, gy, k);
+    if (colour > 0 && colour < 1) { // the colour sweeping in
+      ctx.save(); ctx.beginPath(); ctx.rect(x, r.y, r.w * colour, r.h); ctx.clip();
+      drawDogCell(ctx, live, gx, gy, k); ctx.restore();
+    }
+    drawText(ctx, d.name, cx, r.y + 122, { scale: 3, align: 'center', color: colour >= 1 ? '#ffd84a' : '#8a8a9a' });
+    if (colour >= 1) { drawDogCardText(d, cx, r.y); return; }
+    if (lockOff < 1) { // the padlock (popping off, up and away)
+      const py = r.y + 60 - lockOff * 80, a = 1 - lockOff;
+      ctx.globalAlpha = a; ctx.drawImage(SPRITES.padlock, cx - 20 + lockOff * 30, py, 40, 40); ctx.globalAlpha = 1;
+    }
+    drawText(ctx, 'LOCKED', cx, r.y + 150, { scale: 2, align: 'center', color: '#8a8a9a' });
+    drawText(ctx, `BEAT LEVEL ${DOG_UNLOCK[id]}`, cx, r.y + 172, { align: 'center', color: '#cfd3e0' });
+    drawText(ctx, 'TO UNLOCK', cx, r.y + 184, { align: 'center', color: '#cfd3e0' });
+  }
+  // What each difficulty changes, for the game the chosen level is (shown under DIFFICULTY on the select screen)
+  const DIFF_HELP = {
+    schmoop: { easy: 'MORE SNACKS, FEWER CATS - CATS NEVER FOLLOW YOU', medium: 'THE NORMAL GAME', hard: 'FEWER SNACKS, MORE CATS - AND THEY HUNT YOU DOWN' },
+    menace: { easy: 'THE OTHER DOGS ARE SLOW AND DOZY', medium: 'THE OTHER DOGS ARE QUICK', hard: 'THE OTHER DOGS ARE FAST AND NEVER STOP' },
+    fetch: { easy: '1 SLOW OTHER DOG, AND IT IS BAD AT FINDING THE BALL', medium: '2 OTHER DOGS, AND THEY ARE QUICKER', hard: '3 FAST OTHER DOGS - AND THEY SNIFF OUT THE BALL' },
+    beg: { easy: 'MORE TIME: 100 SECONDS', medium: 'THE NORMAL GAME: 90 SECONDS', hard: 'LESS TIME: 75 SECONDS' },
+    chase: { easy: 'SLOWER, EASIER JUMPS - TRIP 3 TIMES AND IT GETS AWAY', medium: 'FASTER - TRIP TWICE AND IT GETS AWAY', hard: 'FASTEST, 90 SECONDS - TRIP ONCE AND IT GETS AWAY' },
+    boop: { easy: '25 SECONDS - LIZARDS STAY UP LONGER', medium: 'THE NORMAL GAME: 20 SECONDS', hard: '15 SECONDS, QUICK LIZARDS - AND SOME BITE!' },
+    kitchen: { easy: 'THE COOK IS SLOW TO TURN AROUND', medium: 'THE COOK CHECKS MORE OFTEN', hard: 'THE COOK TURNS AROUND VERY FAST' },
+  };
   function renderSelect() {
     renderBackdrop();
     drawText(ctx, 'CHOOSE YOUR DOG', VIEW_W / 2, 14, { scale: 3, align: 'center', color: '#ffd84a' });
     cardRects().forEach((r, i) => {
       if (!r) return;
       const id = DOG_ORDER[i], d = DOGS[id], on = i === select.dog;
+      if (!dogUnlocked(id)) { drawLockedDogCard(id, r, on, on && select.lockShake > 0 ? Math.round(Math.sin(t * 60) * 3) : 0); return; }
       ctx.fillStyle = on ? 'rgba(8,10,20,0.92)' : 'rgba(8,10,20,0.6)';
       ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = on ? (select.row === 0 ? '#ffd84a' : '#a08a40') : '#555b70';
@@ -6388,9 +6961,7 @@
       drawDogCell(ctx, img, r.x + r.w / 2 - DOG_FOOT_X * k, r.y + 114 - DOG_FOOT_Y * k, k);
       const cx = r.x + r.w / 2;
       drawText(ctx, d.name, cx, r.y + 122, { scale: 3, align: 'center', color: on ? '#ffd84a' : '#ffffff' });
-      drawText(ctx, d.desc, cx, r.y + 150, { align: 'center', color: '#cfd3e0' });
-      drawText(ctx, d.traitName, cx, r.y + 166, { scale: 2, align: 'center', color: d.traitColour || '#ff9ab5' });
-      d.traitLines.forEach((line, j) => drawText(ctx, line, cx, r.y + 186 + j * 12, { align: 'center', color: line[0] === '+' ? '#7fe08a' : '#ff9a7a' }));
+      drawDogCardText(d, cx, r.y);
     });
     if (DOG_ORDER.length > 3) for (const a of selectArrowRects()) {
       drawText(ctx, a.step < 0 ? '<' : '>', a.x + a.w / 2, a.y + 22, { scale: 3, align: 'center', color: select.row === 0 ? '#ffd84a' : '#a08a40' });
@@ -6401,13 +6972,13 @@
     const rowY = [0, 292, 334];
     const rowLabel = (row, text, colour) => {
       const on = select.row === row;
-      if (on) { ctx.fillStyle = 'rgba(255,216,74,0.15)'; ctx.fillRect(VIEW_W / 2 - 280, rowY[row] - 6, 560, 26); }
+      if (on) { ctx.fillStyle = `rgba(255,216,74,${0.15 + (row === 1 ? (select.flash || 0) * 0.9 : 0)})`; ctx.fillRect(VIEW_W / 2 - 280, rowY[row] - 6, 560, 26); }
       const arrows = on || touchOn(); // on a phone every row shows its arrows: tap them to change it
       drawText(ctx, (arrows ? '< ' : '') + text + (arrows ? ' >' : ''), VIEW_W / 2, rowY[row], { scale: 2, align: 'center', color: on ? colour : '#cfd3e0' });
     };
     const dk = DIFFICULTY_ORDER[select.diff];
     rowLabel(1, `DIFFICULTY: ${DIFFICULTY[dk].name}`, { easy: '#7fe08a', medium: '#ffd84a', hard: '#ff7a7a' }[dk]);
-    const diffHelp = { easy: 'MORE SNACKS, FEWER CATS - CATS NEVER FOLLOW YOU', medium: 'THE NORMAL GAME', hard: 'FEWER SNACKS, MORE CATS - AND THEY HUNT YOU DOWN' }[dk];
+    const diffHelp = (DIFF_HELP[levelInfo(select.level).mode || 'schmoop'] || DIFF_HELP.schmoop)[dk];
     drawText(ctx, diffHelp, VIEW_W / 2, 316, { align: 'center', color: '#9a9aa8' });
     const info = levelInfo(select.level);
     rowLabel(2, `LEVEL ${select.level}: ${info.name}`, '#ffd84a');
@@ -6420,7 +6991,7 @@
       drawText(ctx, 'TIP: CHEESE & PIZZA = ZOOMIES!     X = BACK', VIEW_W / 2, 410, { align: 'center', color: '#fff3a0' });
       return;
     }
-    drawText(ctx, 'UP/DOWN: PICK A ROW   LEFT/RIGHT: CHANGE IT   ENTER: START', VIEW_W / 2, 380, { align: 'center', color: '#ffd84a' });
+    drawText(ctx, select.row === 0 ? 'LEFT/RIGHT: PICK A DOG   ENTER: CHOOSE' : 'UP/DOWN: PICK A ROW   LEFT/RIGHT: CHANGE IT   ENTER: START', VIEW_W / 2, 380, { align: 'center', color: '#ffd84a' });
     drawText(ctx, 'TIP: CHEESE & PIZZA = ZOOMIES!     ESC = BACK', VIEW_W / 2, 400, { align: 'center', color: '#fff3a0' });
   }
 
@@ -6435,98 +7006,66 @@
     HOWTO = [
       // Each control: the keys (drawn as key caps; < > ^ v are the arrows), what it does, and your dog doing it
       { title: 'CONTROLS', controls: [
-        { keys: touch ? ['STICK'] : ['<', '^', 'v', '>'], name: 'MOVE', lines: [touch ? `PUT YOUR THUMB DOWN ON THE ${options.stickLeft ? 'LEFT' : 'RIGHT'} SIDE AND SLIDE.` : 'WALK ANYWHERE WITH THE ARROW KEYS.'], anim: dogAnim('run', 12), strips: ['run'] },
         { keys: [KEY_LABEL.sneak], hold: 'HOLD', name: 'SNEAK', lines: ['SLOW AND QUIET: CATS, GUARDS AND', 'SLEEPING OWNERS NOTICE YOU LESS.'], anim: dogAnim('slow', 10), strips: ['slow'] },
+        { keys: touch ? ['STICK'] : ['<', '^', 'v', '>'], name: 'MOVE', lines: [touch ? `PUT YOUR THUMB DOWN ON THE ${options.stickLeft ? 'LEFT' : 'RIGHT'} SIDE AND SLIDE.` : 'WALK ANYWHERE WITH THE ARROW KEYS.'], anim: dogAnim('run', 12), strips: ['run'] },
         { keys: [KEY_LABEL.bark], name: 'BARK', lines: ['SCARES BIRDS, DUCKS AND CATS. NOISY!', touch ? 'AT NIGHT OUTSIDE, HOLD IT TO HOWL.' : `AT NIGHT OUTSIDE, HOLD ${KEY_LABEL.bark} TO HOWL.`], anim: dogAnim('woof', 8), strips: ['woof'] },
-        { keys: [KEY_LABEL.run], hold: 'HOLD', name: 'RUN', lines: ['FAST, BUT IT USES THE RUN BAR.', 'IT REFILLS WHEN YOU WALK.'], anim: dogAnim('sprint', 14), strips: ['sprint'] },
         { keys: [KEY_LABEL.sniff], name: 'SNIFF', lines: ['HIDDEN SNACKS NEARBY GLOW, AND', 'ARROWS POINT TO ONES OFF SCREEN.'], anim: dogAnim('sniff', 8), strips: ['sniff'] },
+        { keys: [KEY_LABEL.run], hold: 'HOLD', name: 'RUN', lines: ['FAST, BUT IT USES THE RUN BAR.', 'IT REFILLS WHEN YOU WALK.'], anim: dogAnim('sprint', 14), strips: ['sprint'] },
+        { keys: [], hold: touch ? 'NO BUTTONS' : 'NO KEYS', name: 'DIG', lines: ['DIG ON A MOUND, OR RUMMAGE BY A', 'SOFA, DOG BED OR TOY BOX.'], anim: dogAnim('dig', 10), strips: ['dig'] },
         { keys: [KEY_LABEL.beg], hold: 'HOLD', name: 'BEG', lines: [touch ? 'IN BEG LEVELS: HOLD IT NEXT TO' : `IN BEG LEVELS: HOLD ${KEY_LABEL.beg} NEXT TO`, 'SOMEONE, SIT, THEN LOOK CUTE.'], anim: () => (t % 3 < 1.2 ? dogAnim('happy', 8) : dogAnim('stand', 8))(), strips: ['happy', 'stand'] },
         { keys: ['<', '>'], hold: 'TAP IN TURN', name: 'TUG & SNAKE', lines: [touch ? 'TAP THE BIG LEFT AND RIGHT PADS IN' : 'TAP LEFT, RIGHT, LEFT, RIGHT... AS', touch ? 'TURN, AS FAST AS YOU CAN, TO PULL!' : 'FAST AS YOU CAN TO PULL!'], anim: dogAnim('tug', 14), strips: ['tug'] },
-        { keys: [], hold: touch ? 'NO BUTTONS' : 'NO KEYS', name: 'STAND STILL', lines: ['DIG ON A MOUND, OR RUMMAGE BY A', 'SOFA, DOG BED OR TOY BOX.'], anim: dogAnim('dig', 10), strips: ['dig'] },
       ], footer: touch ? [['II', 'PAUSE (TOP CORNER)'], ['X', 'BACK'], ['TAP', 'CHOOSE']] : [['P', 'PAUSE'], ['ESC', 'MENU'], ['M', 'MUTE'], ['N', 'MUSIC'], ['ENTER', 'CHOOSE']] },
       { title: 'THE GOAL', entries: [], blurb: [
         "NOBODY'S WATCHING... IT'S SCHMOOPING TIME!",
         '',
-        'SNIFF OUT EVERY SNACK YOU CAN FIND',
-        'BEFORE YOUR OWNER COMES TO TAKE YOU HOME.',
+        'CHASE STUFF, GET UP TO SOME MISCHIEF, AND SNIFF',
+        'OUT EVERY SNACK YOU CAN FIND BEFORE YOUR',
+        'OWNER COMES TO TAKE YOU HOME.',
         '',
         'BUT KEEP YOUR WITS ABOUT YOU: THERE ARE CRITTERS',
         'BEGGING TO BE CHASED, TOYS TO POUNCE ON, AND',
         'A FEW THINGS A GOOD DOG SHOULD STEER WELL CLEAR OF.',
       ], footer: 'FIND HALF THE SNACKS TO UNLOCK THE NEXT LEVEL - FIND THEM ALL FOR 3 STARS!' },
       { title: 'SNACKS', entries: [
-        { sprite: cycle([S.bone, S.biscuit, S.sausage], 2), name: 'BONES, BISCUITS, SAUSAGES', lines: ['10-15 POINTS AND +1.5 SECONDS EACH.', 'THE EVERYDAY SNACKS, FOUND EVERYWHERE.'] },
-        { sprite: cycle([S.burger, S.toast, S.drumstick, S.cookie, S.kibble, S.sandwich, S.vetTreat], 2), name: 'PLACE SNACKS', lines: ['BURGERS, TOAST, DRUMSTICKS, KIBBLE...', 'EACH PLACE HAS ITS OWN TREATS.'] },
-        { sprite: cycle([S.carrot, S.tomato, S.corn, S.eggplant, S.cucumber, S.strawberry, S.peas], 2), name: 'GARDEN PRODUCE', lines: ['RIPENS AT RANDOM IN THE VEGGIE GARDEN.', 'GRAB IT FROM THE BED EDGE BEFORE IT ROTS!'] },
-        { sprite: () => S.goldenBone, fx: 'golden', name: 'GOLDEN BONE', lines: ['ONE PER PARK, HIDDEN FAR AWAY.', '50 POINTS AND +5 SECONDS.'] },
-        { sprite: () => S.honey, name: 'HONEY', lines: ['DRIPS FROM THE VEGGIE GARDEN BEEHIVE.', 'BONUS 30 POINTS - BUT MIND THE BEES!'] },
-        { sprite: cycle([S.cheese, S.pizza], 1.5), fx: 'rare', name: 'CHEESE & PIZZA', lines: ['RARE AND SPARKLY: 25 POINTS EACH.', 'EAT ONE AND YOU GET THE ZOOMIES!'] },
-      ] },
-      { title: 'FINDING SNACKS', entries: [
-        { sprite: dogAnim('sniff', 8), name: 'SNIFF FIRST', lines: ['PRESS [sniff]: HIDDEN SNACKS NEARBY GLOW.', 'EMPTY HIDING PLACES STAY DARK.'] },
-        { sprite: cycle([S.bone, S.biscuit, S.kibble], 2), name: 'OUT IN THE OPEN', lines: ['SOME LIE ON THE GROUND. TRAILS OF 3-4', 'IN A ROW MAKE A BIG COMBO!'] },
-        { sprite: () => S.furniture.coffeeTable, name: 'UNDER & ON TOP', lines: ['UNDER BUSHES AND TABLES, OR UP ON TOP:', 'WALK UP BESIDE THE TABLE TO REACH.'] },
-        { sprite: dogAnim('dig', 10), name: 'DIG', lines: ['STOP ON A MOUND TO DIG IT UP. EVERY', 'OUTDOOR PLACE HAS SOME - SOME ARE EMPTY!'] },
-        { sprite: () => S.furniture.sofa, name: 'RUMMAGE', lines: ['STAND STILL BESIDE A SOFA, DOG BED,', 'TOY BOX OR SHOE RACK TO SEARCH IT.'] },
-        { sprite: () => S.furniture.bin, name: 'KNOCKED OVER', lines: ['BINS, BOXES AND SANDCASTLES CAN HIDE', 'ONE: CHARGE ([run]) INTO THEM!'] },
+        // (two columns: the snacks down the left, the ways to find them down the right)
+        { sprite: cycle([S.bone, S.biscuit, S.sausage, S.burger, S.toast, S.kibble], 2), name: 'EVERYDAY SNACKS', lines: ['POINTS AND EXTRA TIME. EACH PLACE HAS ITS OWN.'] },
+        { sprite: dogAnim('sniff', 8), name: 'SNIFF', lines: ['PRESS [sniff]: HIDDEN SNACKS NEARBY GLOW.'] },
+        { sprite: cycle([S.carrot, S.tomato, S.honey], 1.5), name: 'GARDEN TREATS', lines: ['RIPE VEG AND HONEY. MIND THE BEES!'] },
+        { sprite: dogAnim('dig', 10), name: 'DIG & RUMMAGE', lines: ['STAND STILL ON A MOUND, OR BY A SOFA OR DOG BED.'] },
+        { sprite: cycle([S.cheese, S.pizza, S.goldenBone], 1.5), fx: 'rare', name: 'RARE SNACKS', lines: ['CHEESE AND PIZZA GIVE YOU THE ZOOMIES!'] },
+        { sprite: () => chargePicture(), name: 'CHARGE INTO BINS', lines: ['RUN ([run]) INTO A BIN TO KNOCK IT OVER.', 'SNACKS HIDE UNDER BUSHES AND ON TABLES TOO.'] },
       ] },
       { title: 'YOUR DOG', entries: [
-        // the dog you chose, and a nod to the others (each one's card on the dog select says more)
         { sprite: dogAnim('happy', 8), name: `${DOGS[dogId].name} - ${DOGS[dogId].traitName}`, lines: DOGS[dogId].howto },
-        { sprite: () => cycleFrame(S.dogs[DOG_ORDER[Math.floor(t / 1.5) % DOG_ORDER.length]].right.happy, 8), name: 'THE OTHER DOGS',
-          lines: [`${DOG_ORDER.length - 1} MORE DOGS TO PLAY, EACH WITH THEIR`, 'OWN STRENGTHS AND WEAKNESSES.'] },
-        { sprite: dogAnim('sprint', 14), name: 'ZOOMIES', lines: ["5 SECONDS OF SUPER SPEED. YOU STEER, BUT", "YOU CAN'T STOP. NOT INTO THE POOL!"] },
-        { sprite: dogAnim('drink', 6), name: 'RUN BAR & DRINKING', lines: ['RUNNING ([run]) USES THE RUN BAR. DRINK AT', 'A WATER BOWL OR STATION TO TOP IT UP.'] },
-        { sprite: dogAnim('squat', 6), name: 'POOP BREAK', lines: ['EVERY 10 SNACKS: A 4 SECOND POOP. STEP', 'IN IT LATER AND YOU SLOW DOWN.'] },
-        { sprite: () => S.owner.down.call[0], name: 'HOME TIME', lines: ['WHEN TIME RUNS OUT (OR YOU FIND THEM', 'ALL) THE OWNER CALLS YOUR DOG HOME.'] },
-      ] },
-      { title: 'SCORING', entries: [
-        { sprite: () => S.starOn, name: 'STARS & UNLOCKING', lines: ['SNACK HUNTS: 1 STAR FOR 50%, 2 FOR 75%, 3 FOR 100%. 50% UNLOCKS THE NEXT LEVEL.', 'MENACE RUN AND FETCH NEED 1 STAR. BEG: GET ALL 10 - MORE TIME LEFT, MORE STARS.'] },
-        { sprite: cycle([S.sausage, S.bone, S.biscuit], 4), name: 'SCHMOOP COMBO', lines: ['EAT SNACKS WITHIN 3 SECONDS OF EACH OTHER: X2, X3... UP TO X5 POINTS!', 'CHASES, CAT SWIPES, STINGS AND SOAKINGS BREAK THE COMBO.'] },
-        { sprite: () => S.furniture.urn, name: 'MISCHIEF POINTS', lines: ['NAUGHTY ACTS (SEE THE MISCHIEF TAB) EARN BONUS POINTS.', 'FULL POINTS THE FIRST TIME IN A ROUND, LESS FOR EACH REPEAT.'] },
-        { sprite: () => (S.dogs[dogId].right.sleep || S.dogs[dogId].right.idle)[0], name: '50 LEVELS, THEN BEDTIME', lines: ['30 SNACK HUNTS AND 20 SPECIAL LEVELS - BY DAY, IN THE RAIN AND AT NIGHT.', 'FINISH LEVEL 50 FOR A BEDTIME STORY.'] },
+        { sprite: dogAnim('sprint', 14), name: 'ZOOMIES', lines: ["SUPER SPEED FOR 5 SECONDS. YOU CAN'T STOP!"] },
+        { sprite: dogAnim('drink', 6), name: 'RUN BAR', lines: ['RUNNING ([run]) USES IT. DRINK WATER TO TOP UP.'] },
+        { sprite: dogAnim('squat', 6), name: 'POOP BREAK', lines: ['EVERY 10 SNACKS. DON\'T STEP IN IT LATER!'] },
       ] },
       { title: 'DANGERS', entries: [
-        { sprite: cycle(S.cat.right.walk, 6), name: 'CATS', lines: ['A SWIPE KNOCKS YOU BACK: -3 SECONDS.', 'EASY: THEY NEVER FOLLOW. HARD: THEY HUNT.'] },
-        { sprite: cycle(S.catSleep, 1), name: 'SLEEPING CATS', lines: ['WALK PAST QUIETLY AND THEY SLEEP ON.', 'RUN PAST OR STEP ON ONE: IT WAKES!'] },
-        { sprite: () => S.snake.coiled[0], name: 'SNAKE (VERY RARE)', lines: ['TAP [<] [>] IN TURN TO FILL THE BAR.', 'LOSE: BITTEN! -8 SECONDS AND A LIMP.'] },
-        { sprite: cycle(S.bee.right, 10), name: 'BEES', lines: ['THE FIRST STING SLOWS YOU RIGHT DOWN.', 'A SECOND ONE ENDS THE LEVEL!'] },
-        { sprite: () => S.vacuum, name: 'ROBOT VACUUM & VET', lines: ['BUMP INTO THEM: STUNNED, LOSE TIME.', 'THE VET CHASES YOU WITH A THERMOMETER!'] },
-        { sprite: cycle(S.sprinkler.warn, 3), name: 'MUD, SPILLS, SPRINKLERS', lines: ['MUD AND SPILLS SLOW YOU. SPRINKLERS TICK,', 'THEN SPRAY: SOAKED AND SLOW FOR 5S.'] },
+        { sprite: cycle(S.cat.right.walk, 6), name: 'CATS', lines: ['A SWIPE COSTS 3 SECONDS. SNEAK PAST SLEEPING ONES.', 'BARK ONCE: THEY BACK OFF. TWICE: THEY RUN OFF!'] },
+        { sprite: cycle(S.bee.right, 10), name: 'BEES', lines: ['ONE STING SLOWS YOU. TWO ENDS THE LEVEL!'] },
+        { sprite: () => S.snake.coiled[0], name: 'SNAKES (RARE)', lines: ['TAP [<] [>] IN TURN TO WIN THE FIGHT.'] },
+        { sprite: () => S.vacuum, name: 'VACUUMS & THE VET', lines: ['BUMP INTO THEM AND YOU LOSE TIME.'] },
+        { sprite: cycle(S.sprinkler.warn, 3), name: 'MUD, SPILLS & SPRINKLERS', lines: ['THEY SLOW YOU DOWN.'] },
       ] },
       { title: 'DISTRACTIONS', entries: [
-        { sprite: cycle([S.frog.idle, S.lizard.right[0], S.mouse.right[0], S.beetle.right[0]], 1.5), name: 'CRITTERS', lines: ['FROGS, LIZARDS, MICE, BUGS: GET CLOSE AND', 'THEY BOLT. YOUR DOG CHASES (UP TO 5S).'] },
-        { sprite: cycle([...S.bird.right, ...S.butterfly.monarch, S.moth[0], S.moth[1]], 6), name: 'BIRDS & BUTTERFLIES', lines: ['BIRDS SWOOP AND PERCH, MOTHS FLUTTER', 'ROUND FLOWERS. BIRDS SCARE HARLEY.'] },
-        { sprite: cycle([S.toyBall, S.toyRope, S.toyChicken, S.toyPlush], 2), name: 'TOYS', lines: ['INDOORS: YOUR DOG POUNCES ON ONE AND', 'PLAYS WITH IT FOR 5 SECONDS.'] },
-        { sprite: () => S.furniture.tvUnit, name: 'THE TV', lines: ['IN THE HOUSE: GET TOO CLOSE AND YOUR', 'DOG SITS AND WATCHES IT FOR 5 SECONDS.'] },
-        { sprite: () => cycleFrame(S.parkDogs.rusty.right.run, 10), name: 'FRIENDLY DOGS', lines: ['AT THE DOG PARK, OTHER DOGS COME OVER', 'TO SAY HELLO. IT HOLDS YOU UP!'] },
+        { sprite: cycle([S.frog.idle, S.lizard.right[0], S.mouse.right[0], S.beetle.right[0]], 1.5), name: 'CRITTERS', lines: ['GET CLOSE AND YOUR DOG CAN\'T HELP CHASING.'] },
+        { sprite: cycle([...S.bird.right, ...S.butterfly.monarch], 6), name: 'BIRDS & BUTTERFLIES', lines: ['FUN TO CHASE, BUT THEY WASTE YOUR TIME.'] },
+        { sprite: cycle([S.toyBall, S.toyRope, S.toyChicken, S.toyPlush], 2), name: 'TOYS & THE TV', lines: ['INDOORS, YOUR DOG STOPS TO PLAY OR WATCH.'] },
+        { sprite: () => cycleFrame(S.parkDogs.rusty.right.run, 10), name: 'FRIENDLY DOGS', lines: ['AT THE DOG PARK THEY COME TO SAY HELLO.'] },
       ] },
       { title: 'PLACES & WEATHER', entries: [
-        { sprite: () => S.raincoat, name: 'RAIN & THE RAINCOAT', lines: ['RAIN SLOWS YOU DOWN UNTIL YOU FIND THE', 'RAINCOAT. SPECIAL LEVELS START IN IT.'] },
-        { sprite: () => cycleFrame(S.staff.janitor.down.walk, 6), name: 'NIGHT', lines: ['DARK! INDOORS, NOISE FILLS A METER THAT', 'WAKES THE OWNER. SNEAK WITH [sneak]!'] },
-        { sprite: () => S.furniture.sandcastle, name: 'BEACH', lines: ['DIG IN SAND MOUNDS. SMASH SANDCASTLES', '([run]): A SNACK, A CRAB, OR JUST SAND!'] },
-        { sprite: () => cycleFrame(S.staff.red.down.walk, 6), name: 'PET STORE', lines: ['STAFF CHASE YOU IF THEY SEE YOU. CAUGHT?', 'BATH TIME, -3S. HIDE BEHIND SHELVES!'] },
-        { sprite: () => S.furniture.dogParkSign, name: 'DOG PARK', lines: ['OTHER DOGS SOMETIMES PINCH A SNACK -', 'IT TURNS UP AGAIN SOMEWHERE ELSE.'] },
+        { sprite: () => { const id = DOGS[dogId].rainproof ? 'harley' : dogId, f = SPRITES.dogsCoat[id].right.run; return f[Math.floor(t * 12) % f.length]; }, dog: true, name: 'RAIN & THE RAINCOAT', lines: ['RAIN SLOWS YOU UNTIL YOU FIND YOUR RAINCOAT.'] },
+        { sprite: () => cycleFrame(S.staff.janitor.down.walk, 6), name: 'NIGHT', lines: ['DARK AND QUIET. SNEAK ([sneak]) SO NO ONE WAKES!'] },
+        { sprite: () => S.furniture.sandcastle, name: 'BEACH', lines: ['DIG IN THE SAND, SMASH SANDCASTLES ([run]).'] },
+        { sprite: () => cycleFrame(S.staff.red.down.walk, 6), name: 'PET STORE', lines: ['DON\'T LET THE STAFF CATCH YOU!'] },
       ] },
       { title: 'MISCHIEF', entries: [
-        { sprite: () => S.furniture.urn, name: 'KNOCK IT OVER', lines: ['CHARGE ([run]) INTO POTS, GNOMES AND BINS.', 'THE STATUE? ONLY ZOOMIES WILL DO IT!'] },
-        { sprite: dogAnim('roll', 7), name: 'SMELLS', lines: ['SNIFF ONE OUT AND ROLL IN IT! STINKY', 'DOG: CATS KEEP AWAY FOR 10 SECONDS.'] },
-        { sprite: () => cycleFrame(S.duck.mum.right.slice(0, 2), 4), name: 'DUCKS', lines: ['THEY WADDLE IN WHEN IT RAINS. RUN OR', 'BARK AT THEM: QUACK QUACK!'] },
-        { sprite: dogAnim('carry', 10), name: 'PRESENTS', lines: ['PICK UP A STICK OR A SHOE AND BRING', 'IT TO YOUR OWNER.'] },
-        { sprite: () => S.furniture.bed, name: 'MUD ROLL & BED BOUNCE', lines: ['ROLL IN THE MUD, BOUNCE ON THE BED...', 'GOOD DOGS DO NOT DO THIS.'] },
-        { sprite: dogAnim('woof', 8), name: 'BARK & HOWL', lines: ['[bark] SCARES BIRDS, DUCKS AND CATS. AT', 'NIGHT OUTSIDE, HOLD [bark] TO HOWL.'] },
-      ], footer: 'NAUGHTY BUT FUN: MISCHIEF EARNS BONUS POINTS (LESS EACH TIME YOU REPEAT ONE)' },
-      { title: 'SPECIAL LEVELS', entries: [
-        { sprite: () => S.furniture.wheelieBin, name: 'MENACE RUN', lines: ['30 SECONDS OF ZOOMIES: CRASH INTO EVERYTHING! RACE THE OTHER DOGS FOR THE MOST SMASHES.', 'RUN INTO STICKS AND SHOES TO SHAKE THEM ABOUT. 10 / 18 / 28 SMASHES FOR 1 / 2 / 3 STARS.'] },
-        { sprite: () => S.owner.down.call[0], name: 'FETCH', lines: ['SHE SPINS AND FLINGS THE BALL ANYWHERE! FIND IT ([sniff] SNIFFS IT OUT) AND BRING IT BACK FIRST.', 'BUMP WHOEVER HAS IT TO STEAL IT. BEST OF 5 THROWS.'] },
-        { sprite: dogAnim('stand', 8), name: 'BEG', lines: ['HOLD [beg] NEXT TO SOMEONE: SIT, THEN BEG! Y = THEY SHARE, X = NO, ? = ASK AGAIN SOON.', "GET 10 SNACKS. PINCH A LEFT PLATE ([sneak] TO SNEAK) - BUT DON'T GET CAUGHT!"] },
-      ] },
-      { title: 'MORE GAMES', entries: [
-        { sprite: () => cycleFrame(SPRITES.runner.birds.magpie.fly, 10), name: 'BIRD CHASE', lines: ['A BIRD PINCHED YOUR PIZZA! YOUR DOG CHASES IT: [jump] TO JUMP (HOLD = HIGHER). BENCHES TAKE TWO JUMPS.', 'TRIP ONCE: YOU FALL BEHIND. TWICE: IT GETS AWAY. LAST 60 SECONDS AND IT DROPS THE PIZZA.'] },
-        { sprite: () => SPRITES.lizardPop.lizard[t % 2 < 1.6 ? 'up' : 'blink'], name: 'LIZARD BOOP', lines: ['LIZARDS POP UP OUT OF THE HOLES IN THE BEDS: RUN UP AND BOOP THEM BEFORE THEY DUCK DOWN.', 'BOOP 15 IN TIME. ON HARD, A HISSING BLUE-TONGUE BITES (-3S)!'] },
-        { sprite: () => SPRITES.owner.up.idle[0], name: 'KITCHEN', lines: ['SNAFFLE THE FOOD THAT ROLLS ALL OVER THE FLOOR. GREEN LIGHT = MOVE. RUNNING ([run]) IS NOISY!', 'AMBER = STOP. RED (WALKING OR LOOKING) = DON\'T MOVE AT ALL, OR IT\'S BACK TO THE RUG.'] },
-        { sprite: dogAnim('tug', 14), name: 'TUG OF WAR (MINI-GAME)', lines: ['A DOG WITH A ROPE IN THE BACKYARD OR DOG PARK: WALK UP, THEN TAP [<] [>] IN TURN.', 'WATCH FOR THE GRRR - TAP FAST TO BRACE AGAINST A YANK! WIN: +75 POINTS, +5S.'] },
-      ] },
+        { sprite: () => S.furniture.urn, name: 'KNOCK IT OVER', lines: ['CHARGE ([run]) INTO POTS, GNOMES AND BINS.'] },
+        { sprite: dogAnim('roll', 7), name: 'SMELLS', lines: ['ROLL IN THEM. CATS KEEP AWAY FROM A STINKY DOG.'] },
+        { sprite: () => cycleFrame(S.duck.mum.right.slice(0, 2), 4), name: 'DUCKS', lines: ['THEY COME OUT IN THE RAIN. QUACK QUACK!'] },
+        { sprite: dogAnim('carry', 10), name: 'PRESENTS', lines: ['BRING A STICK OR A SHOE TO YOUR OWNER.'] },
+      ], footer: 'NAUGHTY BUT FUN: MISCHIEF EARNS BONUS POINTS' },
     ];
     HOWTO.touch = touch;
     return HOWTO;
@@ -6572,7 +7111,7 @@
     }
   }
   // Two rows of tabs: how to play, then the world
-  const HOWTO_ROWS = [6, 6];
+  const HOWTO_ROWS = [4, 4];
   const howtoTabRects = pages => {
     const out = [];
     let i = 0;
@@ -6594,11 +7133,15 @@
     if (page.controls) { renderControls(page, top); }
     else if (page.blurb) { // the objective: a few lines of story, your dog and the owner, and how to win
       page.blurb.forEach((line, i) => drawText(ctx, line, VIEW_W / 2, top + 14 + i * 20, { align: 'center', scale: 2, color: i === 0 ? '#ffd84a' : '#ffffff' }));
+      // the picture stands on one ground line above the footer, sized to fit under the text (big dogs shrink)
+      const textEnd = top + 14 + page.blurb.length * 20 + 6, ground = VIEW_H - 72, room = ground - textEnd;
       const dogImg = cycleFrame(SPRITES.dogs[dogId].right.run, 12), own = SPRITES.owner.down.call[0];
-      drawDogCell(ctx, dogImg, VIEW_W / 2 - 150, 268, 1.5);
+      const bd = dogBounds(dogId, ['run']), k = Math.min(1.5, room / (FY(dogImg) - bd.top + 1));
+      drawDogCell(ctx, dogImg, VIEW_W / 2 - 112 - DOG_FOOT_X * k, ground - DOG_FOOT_Y * k, k);
       const snacks = [SPRITES.bone, SPRITES.sausage, SPRITES.biscuit, SPRITES.cheese];
-      snacks.forEach((img, i) => ctx.drawImage(img, VIEW_W / 2 - 40 + i * 28, 316 + Math.round(Math.sin(t * 4 + i) * 2)));
-      ctx.drawImage(own, VIEW_W / 2 + 90, 262);
+      snacks.forEach((img, i) => ctx.drawImage(img, VIEW_W / 2 - 40 + i * 28, ground - img.height - 2 + Math.round(Math.sin(t * 4 + i) * 2)));
+      const ko = Math.min(1, room / own.height);
+      ctx.drawImage(own, Math.round(VIEW_W / 2 + 110 - own.width * ko / 2), Math.round(ground - own.height * ko + 4), Math.round(own.width * ko), Math.round(own.height * ko));
       drawText(ctx, page.footer, VIEW_W / 2, VIEW_H - 56, { align: 'center', color: '#7fe08a' });
     } else {
       if (page.footer) drawText(ctx, page.footer, VIEW_W / 2, VIEW_H - 50, { align: 'center', color: '#ff8ad8' });
@@ -6625,6 +7168,33 @@
       });
     }
     drawText(ctx, say('ARROWS: PAGES     ENTER / ESC: BACK', 'TAP A TAB     X: BACK'), VIEW_W / 2, VIEW_H - 22, { align: 'center', color: '#ffd84a' });
+  }
+  // How to Play: your dog, flat out, crashing nose-first into a bin and knocking it flying (a still,
+  // cropped to the front half of the dog, the bin and the bang). Built once per dog.
+  const CHARGE_PICS = new Map();
+  function chargePicture() {
+    if (CHARGE_PICS.has(dogId)) return CHARGE_PICS.get(dogId);
+    const frames = SPRITES.dogs[dogId].right.sprint, stride = strideOf(frames), img = jumpPose(dogId, frames), bin = SPRITES.furniture.bin;
+    const W = 76, H = 64, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+    // where the dog's nose is (its right-most pixel) and how tall it stands
+    const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+    let nx = 0, ty = img.height, by0 = 0;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3]) { nx = Math.max(nx, x); ty = Math.min(ty, y); by0 = Math.max(by0, y); }
+    const k = Math.min(1, (H - 8) / (by0 - ty + 1)), ground = H - 2, nose = 42;
+    g.drawImage(img, Math.round(nose - nx * k), Math.round(ground - by0 * k), Math.round(img.width * k), Math.round(img.height * k));
+    // the bin, tipping over away from the dog (pivoting on its far bottom corner), a snack flying out
+    const bs = Math.min(1, 30 / bin.height), bw = bin.width * bs, bh = bin.height * bs;
+    g.save(); g.translate(nose + 1 + bw, ground); g.rotate(0.6);
+    g.drawImage(bin, -bw, -bh, bw, bh); g.restore();
+    if (SPRITES.bone) g.drawImage(SPRITES.bone, W - 18, 2, 14, 14 * SPRITES.bone.height / SPRITES.bone.width);
+    // the bang where they meet
+    const bx = nose + 4, by = ground - 26;
+    g.fillStyle = '#ffffff'; for (const [dx, dy, l] of [[0, -9, 5], [7, -6, 4], [9, 1, 4], [-6, -7, 4]]) { g.fillRect(bx + dx, by + dy, 1, 1); g.fillRect(bx + dx + Math.sign(dx || 1), by + dy - 1, 1, 1); if (l > 4) g.fillRect(bx + dx, by + dy - 2, 1, 2); }
+    g.fillStyle = '#ffd84a'; g.fillRect(bx - 1, by - 3, 3, 7); g.fillRect(bx - 3, by - 1, 7, 3);
+    g.fillStyle = '#ffffff'; g.fillRect(bx, by - 1, 1, 3); g.fillRect(bx - 1, by, 3, 1);
+    if (stride) CHARGE_PICS.set(dogId, cv); // (once the frames could be measured)
+    return cv;
   }
   // The outline of every frame of the given animations (from the pixels; remembered once found), so a
   // dog can be framed snugly without cutting off a raised head or paw
@@ -6699,7 +7269,7 @@
 
   // ---- Main loop ----
   // Screens that are menus (laid out on the whole screen); every other state is the playing field
-  const MENU_STATES = ['title', 'select', 'levels', 'howto', 'options', 'vetTrip', 'ending', 'paused', 'roundOver', 'intro'];
+  const MENU_STATES = ['title', 'select', 'levels', 'howto', 'options', 'vetTrip', 'ending', 'paused', 'roundOver', 'intro', 'dogUnlock'];
   let last = performance.now();
   function frame(now) {
     // Clamp both ways: the first rAF timestamp can be earlier than `last`, and a negative clock

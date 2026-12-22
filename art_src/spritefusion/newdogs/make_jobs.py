@@ -79,6 +79,35 @@ if __name__ == '__main__':
         job(f'{dog}_sleep', {'operation': 'edit', 'inputs': [{'file': side}], 'tags': ['schmoop', 'newdogs', dog, 'sleep'],
                              'prompt': 'The same dog, same art style, outline and colours, now curled up fast asleep on the ground, '
                                        'lying down in a cosy curl with its tail wrapped round, eyes closed, side view.'})
+    elif phase in ('fix4a', 'fix4b', 'fix4c'):
+        # Round 4 (2026-12-12): proper sprints for Bean and Merlin, a better sneak, and the raincoat on
+        # every move for Bean and Sparkles. Runs as: fix4a (3 test jobs), fix4b (from stills), fix4c
+        # (from fix4b's poses). The new strips go in folders ending in 2 (sprint2, coat_sprint2, slow2).
+        SPRINT2 = ('The dog gallops at full speed in a smooth, looping gallop cycle. Every frame shows a different stage of the stride: '
+                   'legs gathered under the body, then front legs reaching far forward while the back legs push far back, then '
+                   'gathered again. The body stretches long and bunches up, ears flap back, tail streams out.')
+        SLOW2 = ('The dog sneaks forward low to the ground, belly almost touching it, stepping slowly and carefully with bent legs '
+                 'in a clear walking cycle: each frame a different leg position, one paw lifting and placing at a time.')
+        ce = lambda d: os.path.join(HERE, d, 'coatE', 'out_00.png')
+        if phase == 'fix4a':
+            for d, src, name, prompt in (('bean', side, 'sprint2', SPRINT2), ('bean', ce('bean'), 'coat_sprint2', SPRINT2 + COAT),
+                                         ('merlin', os.path.join(HERE, SIDE['merlin']), 'sprint2', SPRINT2)):
+                if d == dog: anim(dog, name, src, 8, prompt + LOOP)
+        elif phase == 'fix4b':
+            if dog in ('bean', 'sparkles'):
+                for name, (pose, _) in POSES.items():
+                    job(f'{dog}_coat_{name}Pose', {'operation': 'edit', 'inputs': [{'file': ce(dog)}], 'tags': ['schmoop', 'newdogs', dog, 'coat_' + name + 'Pose'],
+                                                  'prompt': pose.replace('standing,', 'wearing its bright yellow hooded raincoat (hood down), standing,')})
+                for name in ('sniff', 'sitDown', 'slow', 'woof', 'dig', 'nervous', 'tug', 'shake', 'shakeWet', 'roll', 'stand'):
+                    frames, prompt = SIDE_ANIMS[name]
+                    anim(dog, 'coat_' + name, ce(dog), frames, prompt + COAT + LOOP)
+            if dog in ('bean', 'merlin'):
+                anim(dog, 'slow2', os.path.join(HERE, SIDE[dog]), 8, SLOW2 + LOOP)
+        elif phase == 'fix4c' and dog in ('bean', 'sparkles'):
+            for name, (_, move) in POSES.items():
+                anim(dog, 'coat_' + name, os.path.join(D, 'coat_' + name + 'Pose', 'out_00.png'), 8, move + COAT + LOOP)
+            sat = strip_frame(os.path.join(D, 'coat_sitDown', 'out_01.png'), 8, 7, os.path.join(D, 'coat_sit_pose.png'))
+            anim(dog, 'coat_happy', sat, 8, 'The dog sits happily, panting with its tongue out and mouth open, wagging its tail.' + COAT + LOOP)
     elif phase == 'B':
         anim(dog, 'walkS', os.path.join(D, 'dirs', DIR_S), 8, 'The dog walks toward the camera in a natural walk cycle, legs stepping, head bobbing gently.' + STEPS.get(dog, '') + ' Front view, stays in place (looping), same size.')
         anim(dog, 'walkN', os.path.join(D, 'dirs', DIR_N), 8, 'The dog walks away from the camera in a natural walk cycle, legs stepping, tail swaying.' + STEPS.get(dog, '') + ' Back view, stays in place (looping), same size.')

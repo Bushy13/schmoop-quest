@@ -3,7 +3,7 @@
 const SPRITES = {
   dogs: Object.fromEntries(DOG_ORDER.map(id => [id, buildDogSprites(DOGS[id])])),
   dogsCoat: Object.fromEntries(DOG_ORDER.map(id => [id, buildDogSprites(DOGS[id], true)])), // raincoat versions
-  owner: buildOwnerSprites(),
+  owners: Object.fromEntries(Object.entries(OWNER_LOOKS).map(([k, look]) => [k, buildOwnerSprites(look)])), // one for each dog (OWNER_LOOK)
   vet: buildVetSprites(),
   staff: buildStaffSprites(),   // pet store attendants (red, blue, green aprons)
   guests: buildGuestSprites(),  // shoppers and party guests (the beg levels)

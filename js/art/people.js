@@ -1,4 +1,4 @@
-// The owner: a blonde woman in denim overalls, and the vet. 48x87 frames with the feet at (24, 84).
+// The owners (one for each dog: the first is a blonde woman in denim overalls), and the vet. 48x87 frames with the feet at (24, 84).
 // The body shapes are designed on a 32x58 grid and evaluated 1.5x bigger (so outlines stay 1px and
 // nothing looks stretched); faces and small details are placed by hand at full size.
 // Views: front (down), back (up), side (right, mirrored for left), plus a waving/calling pose.
@@ -141,12 +141,176 @@ function ownerBack({ step = 0, moving = false }) {
   return s.toCanvas();
 }
 
-function buildOwnerSprites() {
+// ---- A different owner for each dog (the user's picks). Same face and hairstyle; the hair and
+// clothes change. 'overalls' is the original owner above. ----
+const OWNER_LOOKS = {
+  blonde: { name: 'Harley & Bobbin', hair: OWNER_COLOURS.hair, outfit: 'overalls' },
+  red: { name: 'Merlin', outfit: 'dress',
+    hair: ramp('#4a1206', '#7e220e', '#a8341a', '#cc4c26', '#e6703c', '#f8a070'),
+    dress: ramp('#240c3c', '#43186a', '#5c268c', '#7636ac', '#9454c8', '#b886e2'), shoes: ramp('#1a0c24', '#2e1640', '#3e2056', '#502a6e', '#6a3a8a', '#8a56a8') },
+  black: { name: 'Whiskey', outfit: 'jeans', glasses: true,
+    hair: ramp('#060608', '#111118', '#1b1b26', '#262634', '#383848', '#545468'),
+    shirt: ramp('#344458', '#5e7a9c', '#7f9cc0', '#a6c0de', '#c8daf0', '#e8f2ff'),
+    denim: ramp('#2e2a18', '#4e482a', '#665e38', '#7e7548', '#9a9062', '#bcb48c'), cargo: true,
+    shoes: ramp('#6a6a74', '#b4b4c0', '#d4d4de', '#ececf4', '#f8f8fc', '#ffffff') },
+  brown: { name: 'Bean & Dashy', outfit: 'dress',
+    hair: ramp('#5a4522', '#8c703a', '#b39552', '#cbb26e', '#e0ca8e', '#f2e6c2'),
+    dress: ramp('#0c3418', '#175626', '#1f7032', '#2a8a42', '#46a85c', '#78c88a'), shoes: ramp('#2a170c', '#4a2a16', '#5e3820', '#74482a', '#8e5c38', '#a8744c') },
+  grey: { name: 'Sparkles', outfit: 'dress', short: true,
+    hair: ramp('#44444c', '#707078', '#94949c', '#b4b4bc', '#d2d2d8', '#eeeef2'),
+    dress: ramp('#050508', '#121218', '#1c1c24', '#282832', '#3c3c4a', '#5a5a6c'), shoes: ramp('#050508', '#121218', '#1c1c24', '#282832', '#3c3c4a', '#5a5a6c') },
+};
+const LO = look => ({ ...OWNER_COLOURS, ...look, shirt: look.shirt || OWNER_COLOURS.shirt, denim: look.denim || OWNER_COLOURS.denim, boots: look.shoes || OWNER_COLOURS.boots });
+
+function lookLegs(s, O, look, step, moving, xs) {
+  if (look.outfit !== 'dress') return ownerLegs(s, O, step, moving, xs);
+  const ph = (step / 4) * Math.PI * 2;
+  const lifts = [moving ? Math.max(0, Math.sin(ph)) * 2 : 0, moving ? Math.max(0, -Math.sin(ph)) * 2 : 0];
+  xs.forEach((x, i) => {
+    s.p(Shape.capsule(x, 40, x, 51.5 - lifts[i], 2.3, 2.1), O.skin);
+    s.p(Shape.ellipse(x, 53 - lifts[i], 3.1, 2.1), O.boots);
+  });
+}
+// Cargo pants: a patch pocket with a flap on the side of each thigh
+function cargoPockets(s, O, at) {
+  for (const [x, y] of at) { s.rect(x, y, 4, 6, O.denim.s); s.rect(x, y, 4, 1, O.denim.d); s.set(x + 1, y + 2, O.denim.l); }
+}
+function glassesFront(s) {
+  const c = '#2a2230';
+  for (const x of [17, 26]) { s.line(x, 16, x + 5, 16, c); s.line(x, 21, x + 5, 21, c); s.line(x, 16, x, 21, c); s.line(x + 5, 16, x + 5, 21, c); }
+  s.line(23, 18, 25, 18, c);
+}
+function lookFront(look, { step = 0, moving = false, pose = 'stand' }) {
+  if (look.outfit === 'overalls') return ownerFront({ step, moving, pose });
+  const O = LO(look), s = personSprite();
+  const swing = moving ? Math.sin((step / 4) * Math.PI * 2) * 2 : 0;
+  if (!look.short) s.p(Shape.rect(8, 4, 16, 22, 6), O.hair);
+  lookLegs(s, O, look, step, moving, [13, 19]);
+  if (look.cargo) cargoPockets(s, O, [[14, 66], [31, 66]]);
+  const top = look.outfit === 'dress' ? O.dress : O.shirt, sleeveEnd = look.outfit === 'dress' ? 26.5 : 29;
+  s.p(Shape.capsule(9, 24, 8.6, sleeveEnd, 2.6), top);
+  s.p(Shape.capsule(8.6, sleeveEnd, 8 + swing * 0.5, 36, 2, 1.8), O.skin);
+  if (pose === 'call') {
+    s.p(Shape.capsule(23, 24, 24.2, 22), top);
+    s.p(Shape.capsule(23, 24, 25, 20, 2.6), top);
+    s.p(Shape.capsule(25, 20, 27, 12, 2, 1.8), O.skin);
+    s.p(Shape.ellipse(27.5, 10, 2.3, 2.3), O.skin);
+    s.dots([[40, 12], [42, 12], [43, 14]], O.skin.s);
+  } else {
+    s.p(Shape.capsule(23, 24, 23.4, sleeveEnd, 2.6), top);
+    s.p(Shape.capsule(23.4, sleeveEnd, 24 - swing * 0.5, 36, 2, 1.8), O.skin);
+  }
+  if (look.outfit === 'dress') {
+    s.p(Shape.union(Shape.rect(9.5, 21, 13, 9, 4), Shape.poly([[10.5, 28], [21.5, 28], [25, 45], [7, 45]])), O.dress);
+    s.line(15, 44, 33, 44, O.dress.s); // waist seam
+    for (const x of [16, 24, 32]) s.line(x, 48, x - (x - 24) * 0.25, 65, O.dress.s); // skirt folds
+    s.line(20, 32, 24, 35, O.dress.d); s.line(28, 32, 24, 35, O.dress.d); // neckline
+    s.p(Shape.rect(14, 16, 4, 6), O.skin);
+  } else if (look.outfit === 'jeans') {
+    s.p(Shape.rect(9, 21, 14, 20, 4), O.shirt); // shirt worn loose over the jeans
+    s.line(24, 34, 24, 60, O.shirt.s); for (const y of [38, 45, 52]) s.set(24, y, O.shirt.d); // placket and buttons
+    s.dots([[20, 32], [21, 33], [22, 34], [28, 32], [27, 33], [26, 34]], O.shirt.d); // collar
+    s.line(15, 60, 33, 60, O.shirt.s); // hem
+    s.p(Shape.rect(14, 16, 4, 6), O.skin);
+  } else {
+    s.p(Shape.rect(9, 21, 14, 14, 4), O.shirt);
+    s.p(Shape.union(Shape.rect(10.5, 27, 11, 15, 2), Shape.rect(11, 23.5, 10, 6, 1)), O.denim);
+    s.p(Shape.capsule(11.5, 21, 12.5, 25.5, 1.1), O.denim, { outline: false });
+    s.p(Shape.capsule(20.5, 21, 19.5, 25.5, 1.1), O.denim, { outline: false });
+    s.rect(18, 39, 2, 2, O.button); s.rect(28, 39, 2, 2, O.button);
+    s.p(Shape.rect(14, 16, 4, 6), O.skin);
+  }
+  s.p(Shape.ellipse(16, 11.5, 6.5, 7.5), O.skin);
+  if (look.short) s.p(Shape.union(Shape.ellipse(16, 6, 8, 5), Shape.rect(8, 5, 3.5, 8.5, 1.5), Shape.rect(20.5, 5, 3.5, 8.5, 1.5)), O.hair); // a short crop
+  else s.p(Shape.union(Shape.ellipse(16, 6, 7.5, 4.5), Shape.poly([[8.5, 6], [9.5, 15], [12, 8]]), Shape.poly([[23.5, 6], [22.5, 15], [20, 8]])), O.hair);
+  for (const x of [17, 22, 27, 31]) s.line(x, 7, x - 1, 11, O.hair.s);
+  if (pose === 'call') {
+    s.dots([[18, 19], [19, 18], [20, 18], [21, 19], [27, 19], [28, 18], [29, 18], [30, 19]], O.eyes);
+    s.rect(15, 22, 4, 2, O.blush); s.rect(30, 22, 4, 2, O.blush);
+    s.rect(21, 24, 7, 1, O.mouth); s.rect(22, 25, 5, 1, O.mouth); s.rect(23, 26, 3, 1, O.mouth);
+    s.rect(22, 24, 5, 1, '#ffffff'); s.rect(23, 25, 3, 1, '#e86a7a');
+  } else {
+    frontFace(s, O.eyes, O.blush, O.skin);
+    s.dots([[21, 24], [27, 24]], O.lips); s.rect(22, 25, 5, 1, O.lips);
+  }
+  if (look.glasses) glassesFront(s);
+  return s.toCanvas();
+}
+function lookSide(look, { step = 0, moving = false }) {
+  if (look.outfit === 'overalls') return ownerSide({ step, moving });
+  const O = LO(look), s = personSprite();
+  const ph = (step / 4) * Math.PI * 2, sw = moving ? Math.sin(ph) * 3 : 0, lift = moving ? Math.abs(Math.cos(ph)) * 1.5 : 0;
+  const dress = look.outfit === 'dress', top = dress ? O.dress : O.shirt;
+  if (!look.short) s.p(Shape.rect(9, 4, 10, 24, 5), O.hair);
+  if (dress) {
+    s.p(Shape.capsule(16, 40, 16 - sw, 51.5, 2.3, 2.1), farRamp(O.skin)); s.p(Shape.ellipse(17 - sw, 53, 3.2, 2), farRamp(O.boots));
+    s.p(Shape.capsule(16, 24, 16 - sw * 0.7, 35, 2, 1.8), farRamp(O.skin));
+    s.p(Shape.capsule(16, 40, 16 + sw, 51.5 - lift, 2.3, 2.1), O.skin); s.p(Shape.ellipse(17 + sw, 53 - lift, 3.2, 2), O.boots);
+    const sway = sw * 0.4;
+    s.p(Shape.union(Shape.rect(11, 21, 11, 9, 4), Shape.poly([[11.5, 28], [21.5, 28], [26 + sway, 45], [7.5 + sway, 45]])), O.dress);
+    s.line(18, 44, 32, 44, O.dress.s); for (const x of [20, 28]) s.line(x, 48, x + sway, 65, O.dress.s);
+  } else {
+    s.p(Shape.capsule(16, 40, 16 - sw, 51, 3.2, 3), farRamp(O.denim)); s.p(Shape.ellipse(17.5 - sw, 53, 3.8, 2.5), farRamp(O.boots));
+    s.p(Shape.capsule(16, 24, 16 - sw * 0.7, 35, 2, 1.8), farRamp(O.skin));
+    s.p(Shape.capsule(16, 40, 16 + sw, 51 - lift, 3.2, 3), O.denim); s.p(Shape.ellipse(17.5 + sw, 53 - lift, 3.8, 2.5), O.boots);
+    if (look.cargo) cargoPockets(s, O, [[23, 66]]);
+    if (look.outfit === 'jeans') { s.p(Shape.rect(11, 21, 11, 20, 4), O.shirt); s.line(18, 60, 32, 60, O.shirt.s); }
+    else {
+      s.p(Shape.rect(11, 21, 11, 14, 4), O.shirt);
+      s.p(Shape.union(Shape.rect(11.5, 27, 10, 15, 2), Shape.rect(14, 23.5, 7, 6, 1)), O.denim);
+      s.p(Shape.capsule(14.5, 21, 15.5, 25.5, 1.1), O.denim, { outline: false });
+      s.rect(28, 39, 2, 2, O.button);
+    }
+  }
+  s.p(Shape.capsule(16, 23, 16 + sw * 0.4, dress ? 26 : 28, 2.6), top);
+  s.p(Shape.capsule(16 + sw * 0.4, dress ? 26 : 28, 16 + sw * 0.8, 35, 2, 1.8), O.skin);
+  s.p(Shape.rect(15, 16, 4, 6), O.skin);
+  s.p(Shape.ellipse(17, 11.5, 6, 7.5), O.skin);
+  s.dots([[35, 18], [35, 19], [34, 20]], O.skin.b); s.set(35, 20, O.skin.s);
+  s.p(Shape.union(Shape.ellipse(15.5, 6.5, 7, 4.5), Shape.rect(9, 6, 6.5, look.short ? 8 : 15, 3)), O.hair);
+  for (const y of look.short ? [12] : [12, 18, 24, 30]) s.line(16, y, 22, y + 1, O.hair.s);
+  s.rect(30, 17, 2, 2, O.eyes); s.set(32, 16, O.eyes); s.set(31, 17, '#ffffff');
+  s.rect(28, 22, 3, 1, O.blush); s.rect(31, 24, 2, 1, O.lips);
+  if (look.glasses) { const c = '#2a2230'; s.line(29, 15, 33, 15, c); s.line(29, 19, 33, 19, c); s.line(29, 15, 29, 19, c); s.line(33, 15, 33, 19, c); s.line(23, 17, 29, 16, c); }
+  return s.toCanvas();
+}
+function lookBack(look, { step = 0, moving = false }) {
+  if (look.outfit === 'overalls') return ownerBack({ step, moving });
+  const O = LO(look), s = personSprite();
+  const swing = moving ? Math.sin((step / 4) * Math.PI * 2) * 2 : 0;
+  const dress = look.outfit === 'dress', top = dress ? O.dress : O.shirt, se = dress ? 26.5 : 29;
+  lookLegs(s, O, look, step, moving, [13, 19]);
+  s.p(Shape.capsule(9, 24, 8.6, se, 2.6), top); s.p(Shape.capsule(8.6, se, 8 - swing * 0.5, 36, 2, 1.8), O.skin);
+  s.p(Shape.capsule(23, 24, 23.4, se, 2.6), top); s.p(Shape.capsule(23.4, se, 24 + swing * 0.5, 36, 2, 1.8), O.skin);
+  if (dress) { s.p(Shape.union(Shape.rect(9.5, 21, 13, 9, 4), Shape.poly([[10.5, 28], [21.5, 28], [25, 45], [7, 45]])), O.dress); s.line(15, 44, 33, 44, O.dress.s); s.line(24, 34, 24, 44, O.dress.s); }
+  else if (look.outfit === 'jeans') { s.p(Shape.rect(9, 21, 14, 20, 4), O.shirt); s.line(15, 60, 33, 60, O.shirt.s); }
+  else {
+    s.p(Shape.rect(9, 21, 14, 14, 4), O.shirt); s.p(Shape.rect(10.5, 26, 11, 16, 2), O.denim);
+    s.p(Shape.union(Shape.capsule(11, 21, 20, 28, 1.1), Shape.capsule(21, 21, 12, 28, 1.1)), O.denim, { outline: false });
+  }
+  if (look.cargo) cargoPockets(s, O, [[14, 66], [31, 66]]);
+  if (look.short) { // a short crop, the neck showing
+    s.p(Shape.union(Shape.ellipse(16, 9.5, 7.5, 7.5), Shape.rect(8.5, 8, 15, 8.5, 3)), O.hair);
+    for (const x of [18, 24, 30]) s.line(x, 12, x, 22, O.hair.s);
+    for (const x of [21, 27]) s.line(x, 9, x, 19, O.hair.l);
+  } else {
+    s.p(Shape.union(Shape.ellipse(16, 10, 7.5, 8), Shape.rect(8, 8, 16, 18, 6)), O.hair);
+    for (const x of [18, 24, 30]) s.line(x, 13, x, 36, O.hair.s);
+    for (const x of [21, 27]) s.line(x, 10, x, 30, O.hair.l);
+    s.rect(21, 34, 6, 2, '#e8607a');
+  }
+  return s.toCanvas();
+}
+
+// Which owner comes for which dog
+const OWNER_LOOK = { harley: 'blonde', bobbin: 'blonde', merlin: 'red', whiskey: 'black', bean: 'brown', dashy: 'brown', sparkles: 'grey' };
+
+function buildOwnerSprites(look = OWNER_LOOKS.blonde) {
   const four = [0, 1, 2, 3];
-  const side = { idle: [ownerSide({})], walk: four.map(i => ownerSide({ step: i, moving: true })) };
+  const side = { idle: [lookSide(look, {})], walk: four.map(i => lookSide(look, { step: i, moving: true })) };
   return {
-    down: { idle: [ownerFront({})], walk: four.map(i => ownerFront({ step: i, moving: true })), call: [ownerFront({ pose: 'call' })] },
-    up: { idle: [ownerBack({})], walk: four.map(i => ownerBack({ step: i, moving: true })) },
+    down: { idle: [lookFront(look, {})], walk: four.map(i => lookFront(look, { step: i, moving: true })), call: [lookFront(look, { pose: 'call' })] },
+    up: { idle: [lookBack(look, {})], walk: four.map(i => lookBack(look, { step: i, moving: true })) },
     right: side,
     left: flipSet(side),
   };
@@ -335,12 +499,12 @@ const GUEST_LOOKS = {
   a: { hair: 'brown', style: 'short', skin: 0, shirt: 'blue', pants: 'khaki' },
   b: { hair: 'blonde', style: 'long', skin: 0, shirt: 'pink', pants: 'denim', dress: false },
   c: { hair: 'black', style: 'bun', skin: 2, shirt: 'yellow', pants: 'yellow', dress: true },
-  d: { hair: 'red', style: 'long', skin: 3, shirt: 'green', pants: 'green', dress: true },
-  e: { hair: 'grey', style: 'short', skin: 3, shirt: 'white', pants: 'black' },
+  d: { hair: 'red', style: 'long', skin: 3, shirt: 'blue', pants: 'blue', dress: true }, // (not green or purple: the owners wear those)
+  e: { hair: 'grey', style: 'short', skin: 3, shirt: 'blue', pants: 'denim' }, // (not black: Sparkles' owner)
   f: { hair: 'black', style: 'short', skin: 1, shirt: 'red', pants: 'denim' },
-  g: { hair: 'brown', style: 'long', skin: 1, shirt: 'purple', pants: 'purple', dress: true },
-  h: { hair: 'blonde', style: 'short', skin: 3, shirt: 'green', pants: 'khaki' },
-  i: { hair: 'black', style: 'long', skin: 2, shirt: 'white', pants: 'denim' },
+  g: { hair: 'brown', style: 'long', skin: 1, shirt: 'red', pants: 'red', dress: true }, // (not purple: Merlin's owner)
+  h: { hair: 'blonde', style: 'short', skin: 3, shirt: 'red', pants: 'denim' },
+  i: { hair: 'black', style: 'long', skin: 2, shirt: 'yellow', pants: 'denim' }, // (not a pale shirt: Whiskey's owner)
   j: { hair: 'grey', style: 'bun', skin: 0, shirt: 'pink', pants: 'pink', dress: true },
 };
 function guestFrame(view, step, moving, look) {
